@@ -1,0 +1,3660 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Questões de Legislação — Câmara Municipal de Paranaguá</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #6d28d9;
+      --primary-hover: #5b21b6;
+      --secondary: #3b82f6;
+      --lilac: #a78bfa;
+      --lilac-bg: #f5f3ff;
+      --lilac-border: #ddd6fe;
+      --blue-bg: #eff6ff;
+      --bg: #f8f7fc;
+      --card: #ffffff;
+      --text: #1e1b4b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-border: #22c55e;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-border: #ef4444;
+      --error-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 55%, #2563eb 100%);
+      color: #ffffff;
+      padding: 0.9rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(76, 29, 149, 0.2);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand { display: flex; flex-direction: column; }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: #ddd6fe;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .user-badge {
+      background-color: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .header-btn {
+      background-color: #ffffff;
+      border: none;
+      color: var(--primary);
+      padding: 0.52rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    .header-btn:hover {
+      background-color: var(--lilac-bg);
+      transform: translateY(-1px);
+    }
+
+    .header-btn.admin-quick-btn {
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: none;
+    }
+
+    .header-btn.admin-quick-btn:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .auth-banner {
+      background: linear-gradient(90deg, #ede9fe 0%, #dbeafe 100%);
+      border-bottom: 1px solid var(--lilac-border);
+      padding: 0.65rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.86rem;
+    }
+
+    .auth-banner-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .locked-notice-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--lilac-border);
+      box-shadow: 0 8px 25px rgba(30, 27, 75, 0.06);
+      text-align: center;
+    }
+
+    .locked-notice-card h2 {
+      color: var(--primary);
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .locked-notice-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .side-nav-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background-color: var(--card);
+      border: 2px solid var(--lilac-border);
+      box-shadow: 0 6px 16px rgba(109, 40, 217, 0.15);
+      color: var(--primary);
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 15;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .side-nav-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border-color: transparent;
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .side-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .nav-prev { left: 20px; }
+    .nav-next { right: 20px; }
+
+    main {
+      flex: 1;
+      max-width: 880px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem;
+      touch-action: pan-y;
+    }
+
+    .search-library-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--lilac-border);
+      box-shadow: 0 6px 20px rgba(30, 27, 75, 0.05);
+    }
+
+    .search-bar-row {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap input {
+      width: 100%;
+      padding: 0.72rem 1rem 0.72rem 2.5rem;
+      border: 1.5px solid var(--lilac-border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--lilac-bg);
+      transition: all 0.2s;
+    }
+
+    .search-input-wrap input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      font-size: 1rem;
+      color: var(--primary);
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      border: none;
+      padding: 0.68rem 1.3rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      background: var(--blue-bg);
+      color: var(--secondary);
+      border: 1.5px solid #bfdbfe;
+      padding: 0.65rem 1.05rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: #dbeafe;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline-danger {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1.5px solid #fecdd3;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-outline-danger:hover {
+      background: #ffe4e6;
+    }
+
+    #search-feedback-area {
+      margin-top: 1rem;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .not-found-box {
+      background: linear-gradient(to right, #fff7ed, #fef2f2);
+      border: 1.5px solid #fed7aa;
+      border-left: 5px solid #f97316;
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .not-found-text strong {
+      color: #9a3412;
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .not-found-text span {
+      color: #7c2d12;
+      font-size: 0.85rem;
+    }
+
+    .found-laws-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      align-items: center;
+    }
+
+    .notebook-pill {
+      background: var(--lilac-bg);
+      border: 1px solid var(--lilac-border);
+      color: var(--primary);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .notebook-pill:hover, .notebook-pill.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 75, 0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 1rem;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 450px;
+      border-radius: 18px;
+      padding: 2rem;
+      box-shadow: 0 20px 40px rgba(30, 27, 75, 0.28);
+      border: 1px solid var(--lilac-border);
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      font-size: 1.45rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .login-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--lilac-bg);
+      padding: 0.3rem;
+      border-radius: 10px;
+      margin: 1.25rem 0;
+      border: 1px solid var(--lilac-border);
+    }
+
+    .login-tab {
+      padding: 0.6rem;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .login-tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      box-shadow: 0 2px 8px rgba(109, 40, 217, 0.25);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-group input, .form-group textarea {
+      padding: 0.7rem 0.9rem;
+      border: 1.5px solid var(--lilac-border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .login-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--blue-bg);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border-left: 3px solid var(--secondary);
+      line-height: 1.45;
+    }
+
+    #admin-panel {
+      display: none;
+      background: linear-gradient(to bottom right, #ffffff, var(--lilac-bg));
+      border: 2px solid var(--lilac);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 6px 20px rgba(109, 40, 217, 0.08);
+      animation: fadeIn 0.3s ease;
+    }
+
+    #admin-panel h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    #admin-panel p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .admin-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .admin-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .admin-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .admin-field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    input[type="text"].admin-input, select {
+      padding: 0.6rem 0.75rem;
+      border: 1.5px solid var(--lilac-border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    textarea.bulk-questions-input {
+      width: 100%;
+      min-height: 200px;
+      padding: 0.9rem 1rem;
+      border: 1.5px solid var(--lilac-border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      background: #ffffff;
+      color: var(--text);
+      font-family: 'Consolas', 'Courier New', monospace;
+      resize: vertical;
+    }
+
+    textarea.bulk-questions-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.1);
+    }
+
+    .format-guide-box {
+      background: var(--blue-bg);
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--secondary);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.82rem;
+      color: #1e3a8a;
+      line-height: 1.5;
+    }
+
+    .format-guide-box code {
+      background: #ffffff;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      border: 1px solid #dbeafe;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .requests-box {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--lilac-border);
+    }
+
+    .request-item {
+      background: #ffffff;
+      border: 1px solid var(--lilac-border);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      margin-top: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      gap: 0.5rem;
+    }
+
+    .question-card {
+      background-color: var(--card);
+      border-radius: 18px;
+      padding: 2rem;
+      box-shadow: 0 8px 25px rgba(30, 27, 75, 0.06);
+      border: 1px solid var(--lilac-border);
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .notebook-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--lilac-bg);
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--lilac-border);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .notebook-stats {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--lilac-border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, var(--lilac-bg), var(--blue-bg));
+      color: var(--primary);
+      border: 1px solid var(--lilac-border);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .swipe-hint {
+      display: none;
+      font-size: 0.75rem;
+      color: var(--primary);
+    }
+
+    .question-text {
+      font-size: 1.06rem;
+      line-height: 1.75;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background-color: #ffffff;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .option-item:hover {
+      border-color: var(--lilac);
+      background-color: var(--lilac-bg);
+    }
+
+    .option-item.selected {
+      border-color: var(--primary);
+      background-color: var(--lilac-bg);
+    }
+
+    .option-item.correct {
+      border-color: var(--success-border);
+      background-color: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .option-item.incorrect {
+      border-color: var(--error-border);
+      background-color: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .option-letter {
+      min-width: 30px;
+      height: 30px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background-color: var(--lilac-bg);
+      color: var(--primary);
+      border: 1px solid var(--lilac-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .option-item.selected .option-letter {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border-color: transparent;
+    }
+
+    .option-item.correct .option-letter {
+      background-color: var(--success-border);
+      color: white;
+      border-color: transparent;
+    }
+
+    .option-item.incorrect .option-letter {
+      background-color: var(--error-border);
+      color: white;
+      border-color: transparent;
+    }
+
+    .feedback-box {
+      display: none;
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 12px;
+      border-left: 5px solid var(--primary);
+      background-color: var(--lilac-bg);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-status {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+
+    #feedback-explanation {
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    .law-box {
+      margin-top: 0.85rem;
+      padding: 1rem 1.1rem;
+      background-color: #ffffff;
+      border: 1px solid var(--lilac-border);
+      border-radius: 10px;
+      font-size: 0.93rem;
+      line-height: 1.7;
+      color: #1e293b;
+      white-space: pre-line;
+    }
+
+    .law-box strong {
+      color: var(--primary);
+      display: block;
+      margin-bottom: 0.45rem;
+    }
+
+    .comments-section {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--lilac-border);
+    }
+
+    .comments-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .comments-section h3 {
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .sync-badge {
+      font-size: 0.74rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 700;
+      background: var(--blue-bg);
+      color: var(--secondary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .sync-badge.online {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: #bbf7d0;
+    }
+
+    .comment-login-prompt {
+      background-color: var(--blue-bg);
+      border: 1px dashed var(--secondary);
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .comment-form input {
+      flex: 1;
+      padding: 0.65rem 1rem;
+      border: 1.5px solid var(--lilac-border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .comment-form input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .comment-item {
+      background-color: var(--lilac-bg);
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--lilac-border);
+      font-size: 0.9rem;
+    }
+
+    .comment-author {
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .role-tag {
+      font-size: 0.7rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: white;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 960px) {
+      .side-nav-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+      .nav-prev { left: 6px; }
+      .nav-next { right: 6px; }
+      main { padding: 0 2.75rem; }
+      .swipe-hint { display: inline; }
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 0.85rem 1rem; }
+      .auth-banner { padding: 0.65rem 1rem; }
+      .brand-title { font-size: 1.15rem; }
+      main { padding: 0 0.75rem; }
+      .side-nav-btn {
+        top: auto;
+        bottom: 16px;
+        transform: none;
+      }
+      .side-nav-btn:hover:not(:disabled) { transform: scale(1.05); }
+      .nav-prev { left: 16px; }
+      .nav-next { right: 16px; }
+      .question-card { padding: 1.25rem; margin-bottom: 4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-title">⚖️ Sistema Questões de Legislação</div>
+      <div class="brand-subtitle">Regimento Interno da Câmara Municipal de Paranaguá — Certo ou Errado</div>
+    </div>
+
+    <div class="header-actions" id="auth-header-area">
+      <button class="header-btn" onclick="openLoginModal('user')">👤 Entrar / Cadastrar</button>
+      <button class="header-btn admin-quick-btn" onclick="openLoginModal('admin')">🛡️ Área do Administrador</button>
+    </div>
+  </header>
+
+  <div class="auth-banner" id="auth-banner-area">
+    <div>
+      <strong>Acesso restrito:</strong> Faça login ou cadastre-se para visualizar e resolver as questões.
+    </div>
+    <div class="auth-banner-actions">
+      <button class="btn-primary" style="padding: 0.42rem 0.9rem; font-size: 0.82rem;" onclick="openLoginModal('user')">🔑 Login / Cadastro</button>
+      <button class="btn-secondary" style="padding: 0.42rem 0.9rem; font-size: 0.82rem;" onclick="openLoginModal('admin')">🛡️ Login Admin</button>
+    </div>
+  </div>
+
+  <div id="login-modal" class="modal-overlay">
+    <div class="login-card">
+      <button class="close-modal" onclick="closeLoginModal()" title="Fechar">&times;</button>
+      <h2 style="color: var(--primary); font-size: 1.3rem;">Acesso ao Sistema Questões de Legislação</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Selecione seu perfil para continuar:</p>
+
+      <div class="login-tabs">
+        <button type="button" id="tab-user" class="login-tab active" onclick="switchLoginTab('user')">👤 Usuário / Aluno</button>
+        <button type="button" id="tab-admin" class="login-tab" onclick="switchLoginTab('admin')">🛡️ Administrador</button>
+      </div>
+
+      <form id="form-user-login" onsubmit="handleUserLogin(event)">
+        <div class="form-group">
+          <label for="user-name">Seu Nome</label>
+          <input type="text" id="user-name" placeholder="Ex: João Silva" required>
+        </div>
+        <div class="form-group">
+          <label for="user-email">E-mail</label>
+          <input type="email" id="user-email" placeholder="seuemail@exemplo.com" required>
+        </div>
+        <div class="form-group">
+          <label for="user-pass">Senha</label>
+          <input type="password" id="user-pass" placeholder="Crie ou digite sua senha" required>
+        </div>
+        <div class="login-hint">
+          Com o login de usuário, você acessa o caderno de questões, salva suas respostas, comenta e pode solicitar o cadastro de novas leis.
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Entrar como Usuário</button>
+      </form>
+
+      <form id="form-admin-login" style="display: none;" onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label for="admin-email">E-mail do Administrador</label>
+          <input type="email" id="admin-email" value="admin@sqlsistemas.com.br" required>
+        </div>
+        <div class="form-group">
+          <label for="admin-pass">Senha de Administrador</label>
+          <input type="password" id="admin-pass" placeholder="Digite a senha de administrador" required>
+        </div>
+        <div class="login-hint">
+          Acesso restrito ao administrador do sistema.
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Entrar como Administrador</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="request-law-modal" class="modal-overlay">
+    <div class="login-card">
+      <button class="close-modal" onclick="closeRequestModal()" title="Fechar">&times;</button>
+      <h2 style="color: var(--primary); font-size: 1.25rem;">📩 Solicitar Inclusão de Lei</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0.35rem 0 1rem;">
+        Informe ao administrador qual legislação ainda não consta no banco de dados para que seja cadastrada.
+      </p>
+
+      <form onsubmit="submitLawRequest(event)">
+        <div class="form-group">
+          <label for="req-law-name">Nome ou Número da Lei / Decreto</label>
+          <input type="text" id="req-law-name" placeholder="Ex: Lei Orgânica Municipal..." required>
+        </div>
+        <div class="form-group">
+          <label for="req-law-details">Observação ou Link Oficial (Opcional)</label>
+          <textarea id="req-law-details" rows="3" placeholder="Ex: Gostaria de questões sobre determinado tema..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Enviar Solicitação ao Administrador</button>
+      </form>
+    </div>
+  </div>
+
+  <button id="btn-prev" class="side-nav-btn nav-prev" onclick="prevQuestion()" title="Questão Anterior (Seta Esquerda)">&#10094;</button>
+  <button id="btn-next" class="side-nav-btn nav-next" onclick="nextQuestion()" title="Próxima Questão (Seta Direita)">&#10095;</button>
+
+  <main id="swipe-area">
+    <div id="locked-questions-notice" class="locked-notice-card">
+      <h2>🔒 Acesso Restrito a Usuários Cadastrados</h2>
+      <p>Entre com a sua conta ou cadastre-se para pesquisar e visualizar as questões do Regimento Interno da Câmara Municipal de Paranaguá.</p>
+      <div style="display: flex; justify-content: center; gap: 0.65rem; flex-wrap: wrap;">
+        <button class="btn-primary" onclick="openLoginModal('user')">🔑 Entrar / Cadastrar Usuário</button>
+        <button class="btn-secondary" onclick="openLoginModal('admin')">🛡️ Acesso Administrador</button>
+      </div>
+    </div>
+
+    <div id="authenticated-workspace" style="display: none;">
+      <section class="search-library-card">
+        <div class="search-bar-row">
+          <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="law-search-input" placeholder="Pesquise no caderno (ex: Mesa Executiva, Comissão, Urgência, Art. 79-A)..." oninput="handleLawSearch()">
+          </div>
+          <button class="btn-primary" onclick="handleLawSearch()">Pesquisar</button>
+          <button class="btn-secondary" onclick="selectNotebook('ALL')">📘 Caderno Completo (<span id="total-questions-count">150</span>)</button>
+        </div>
+
+        <div class="found-laws-pills" id="notebooks-pills-area"></div>
+        <div id="search-feedback-area"></div>
+      </section>
+
+      <section id="admin-panel">
+        <h2>📥 Inserir Novas Questões (Certo ou Errado)</h2>
+        <p>Área exclusiva do administrador para adicionar novas questões no formato <strong>Certo (C)</strong> ou <strong>Errado (E)</strong> ao caderno.</p>
+
+        <div class="admin-controls">
+          <div class="format-guide-box">
+            <strong>📋 Padrão aceito (Certo ou Errado):</strong> Informe a assertiva, o gabarito (<code>Certo</code> ou <code>Errado</code>) e, se desejar, comentário e fundamento legal.
+          </div>
+
+          <div class="admin-field">
+            <label for="bulk-questions-textarea">Cole aqui os novos itens para o caderno:</label>
+            <textarea id="bulk-questions-textarea" class="bulk-questions-input" placeholder="Questão 151&#10;Texto da assertiva...&#10;Gabarito: Certo&#10;Comentário: Explicação..."></textarea>
+          </div>
+
+          <div class="admin-row">
+            <button id="import-btn" class="btn-primary" onclick="importTextQuestions()">💾 Adicionar ao Caderno</button>
+            <button type="button" class="btn-secondary" onclick="document.getElementById('bulk-questions-textarea').value = ''">🧹 Limpar Campo</button>
+          </div>
+          <small id="admin-status" style="color: var(--primary); font-weight: 700;"></small>
+        </div>
+
+        <div class="requests-box" id="admin-requests-box" style="display: none;">
+          <strong style="font-size: 0.9rem; color: var(--primary);">📬 Leis solicitadas pelos usuários:</strong>
+          <div id="admin-requests-list"></div>
+        </div>
+      </section>
+
+      <div id="question-container" class="question-card">
+        <div class="notebook-toolbar">
+          <div class="notebook-stats">
+            <span id="active-notebook-label">📖 Regimento Interno da Câmara Municipal de Paranaguá</span>
+            <span id="notebook-progress-label">✅ Respondidas: 0/150</span>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn-outline-danger" onclick="resetCurrentNotebook()" title="Limpa suas respostas deste caderno para refazê-lo do zero">🔄 Zerar / Refazer Caderno</button>
+          </div>
+        </div>
+
+        <div class="question-header">
+          <div class="header-badges">
+            <span class="badge" id="q-category">Regimento Interno — Câmara de Paranaguá</span>
+          </div>
+          <span class="swipe-hint">👈 Arraste para trocar 👉</span>
+          <span id="q-counter">Questão 1 de 150</span>
+        </div>
+
+        <div id="q-text" class="question-text">Carregando questão...</div>
+
+        <div id="q-options" class="options-list"></div>
+
+        <button id="btn-answer" class="btn-primary" onclick="checkAnswer()">Responder Questão</button>
+
+        <div id="feedback-box" class="feedback-box">
+          <div id="feedback-status" class="feedback-status"></div>
+          <p id="feedback-explanation"></p>
+          <div class="law-box">
+            <strong id="law-title">📜 Fundamentação Legal:</strong>
+            <span id="law-article"></span>
+          </div>
+        </div>
+
+        <div class="comments-section">
+          <div class="comments-header-row">
+            <h3>💬 Comentários (<span id="comment-count">0</span>)</h3>
+            <span id="comments-sync-badge" class="sync-badge">Modo Local</span>
+          </div>
+          <div id="comment-input-area"></div>
+          <div id="comment-list" class="comment-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DO SUPABASE
+    // =========================================================================
+    const SUPABASE_URL = "https://rmzerigdcmpdjvcflcmd.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_kYNNpJv4qU7_0n_W4_HD_g_46MtTP0d";
+
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY !== "COLE_SUA_SUPABASE_ANON_KEY_AQUI" &&
+      SUPABASE_ANON_KEY.length > 20 &&
+      typeof window.supabase !== "undefined";
+
+    const supabaseClient = isSupabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // =========================================================================
+    // DADOS E AUTENTICAÇÃO
+    // =========================================================================
+    const ADMIN_EMAIL = "admin@sqlsistemas.com.br";
+    const ADMIN_PASSWORD = "admin123"; // Substitua pela sua senha escolhida
+
+    const NOTEBOOK_TITLE = "Regimento Interno — Câmara Municipal de Paranaguá";
+    const NOTEBOOK_ID = "nb_regimento_paranagua_150";
+
+    let currentUser = JSON.parse(localStorage.getItem('sqlsistemas_session')) || null;
+
+    function formatLegalStructure(text) {
+      if (!text) return "";
+      let formatted = String(text)
+        .replace(/
+/g, '
+')
+        .replace(/[ 	]+/g, ' ')
+        .trim();
+
+      formatted = formatted.replace(/([^
+])\s+(Art\.\s*\d+[º°o]?(?:-[A-Z])?)/gi, '$1
+
+$2');
+      formatted = formatted.replace(/([^
+])\s+(Parágrafo\s+único\.?|§\s*\d+[º°o]?)/gi, '$1
+
+$2');
+      formatted = formatted.replace(/([^
+])\s+([IVXLCDM]+\s*[-–—]\s+)/g, '$1
+$2');
+      formatted = formatted.replace(/([^
+])\s+([a-z]\)\s+)/g, '$1
+   $2');
+      formatted = formatted.replace(/
+{3,}/g, '
+
+').trim();
+      return formatted;
+    }
+
+    const defaultQuestions = [
+      {
+        id: 1,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "O Poder Legislativo local é exercido pela Câmara Municipal, que possui funções legislativas, de fiscalização financeira, de controle externo do Executivo e de julgamento político-administrativo, além da gestão de sua economia interna.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A norma explicita o rol quádruplo de funções da Câmara (normativa, fiscalizatória financeira, controle externo e julgadora), além da auto-organização interna.",
+        lawTitle: "Art. 1º do Regimento Interno",
+        lawArticle: "Resolução nº 243/1991 — Funções institucionais da Câmara Municipal de Paranaguá.",
+        comments: []
+      },
+      {
+        id: 2,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "A função de assessoramento da Câmara Municipal consiste em sugerir medidas de interesse público ao Poder Executivo, mediante indicação.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O parágrafo único especifica que a função de assessoramento se manifesta formalmente pela proposição de indicações encaminhadas ao Prefeito.",
+        lawTitle: "Art. 2º, § 2º",
+        lawArticle: "Manifestação da função de assessoramento por meio de indicações ao Poder Executivo.",
+        comments: []
+      },
+      {
+        id: 3,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "A função administrativa da Câmara Municipal engloba o controle de caráter político-administrativo sobre todos os servidores públicos municipais da administração direta e indireta.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. A função de controle político-administrativo atinge apenas os agentes políticos do Município. A função administrativa restringe-se à organização interna da Câmara, regulamentação de seu funcionalismo e direção dos serviços auxiliares.",
+        lawTitle: "Art. 2º, § 1º e § 3º",
+        lawArticle: "Distinção entre controle político-administrativo de agentes políticos e função administrativa interna.",
+        comments: []
+      },
+      {
+        id: 4,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "A sede da Câmara Municipal de Paranaguá está fixada à Rua João Estevão, nº 361. Caso ocorra impossibilidade comprovada de acesso ou causa que impeça a utilização desse recinto, as sessões plenárias poderão ser realizadas em outro local mediante decisão tomada por 2/3 (dois terços) dos membros da Câmara.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A realização de sessões fora do recinto por impedimento de acesso exige o quórum qualificado de 2/3 dos membros da Edilidade.",
+        lawTitle: "Art. 3º, § 2º",
+        lawArticle: "Realização de sessões fora do recinto em caso de impossibilidade comprovada de acesso.",
+        comments: []
+      },
+      {
+        id: 5,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "As Sessões Solenes da Câmara Municipal obrigatoriamente devem ser realizadas no recinto oficial da sede (Palácio Carijó), sob pena de nulidade absoluta dos atos praticados.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. O Regimento Interno prevê expressamente que 'As Sessões Solenes poderão ser realizadas fora do recinto da Câmara'.",
+        lawTitle: "Art. 3º, § 3º",
+        lawArticle: "Faculdade de realização de Sessões Solenes fora do recinto da Câmara.",
+        comments: []
+      },
+      {
+        id: 6,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "Sobre a afixação de símbolos e propaganda no recinto das reuniões do Plenário, é vedada a afixação de qualquer símbolo, ressalvada a colocação de brasão ou bandeira do País, do Estado ou do Município, bem como obra artística de autor consagrado.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O texto veda propaganda político-partidária ou promocional de pessoas vivas, ressalvando bandeiras/brasões oficiais e obras de arte de autor consagrado.",
+        lawTitle: "Art. 4º e Parágrafo Único",
+        lawArticle: "Vedação de propaganda político-partidária ou promocional e ressalvas de símbolos oficiais e obras de arte.",
+        comments: []
+      },
+      {
+        id: 7,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "O recinto de reunião da Câmara Municipal pode ser utilizado para fins estranhos à sua finalidade institucional mediante decisão unilateral do 1º Secretário da Mesa.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. A utilização do recinto para fins estranhos exige deliberação do Plenário e demonstração de exigência do interesse público.",
+        lawTitle: "Art. 5º",
+        lawArticle: "Utilização do recinto do Plenário para fins estranhos mediante deliberação plenária e interesse público.",
+        comments: []
+      },
+      {
+        id: 8,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "A Sessão Solene de Instalação da Câmara Municipal realiza-se no dia 1º de janeiro do primeiro ano de cada legislatura, independentemente do número de vereadores presentes, sob a presidência do vereador que mais recentemente tenha exercido cargo na Mesa, ou do mais votado entre os presentes.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A presidência da Sessão de Instalação cabe ao vereador que mais recentemente integrou a Mesa Executiva ou, na falta deste, ao mais votado nas eleições municipais entre os presentes.",
+        lawTitle: "Art. 6º, caput",
+        lawArticle: "Sessão Solene de Instalação em 1º de janeiro e presidência dos trabalhos.",
+        comments: []
+      },
+      {
+        id: 9,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "O vereador que não tomar posse na Sessão Solene de Instalação no dia 1º de janeiro deverá fazê-lo no prazo de 15 (quinze) dias, salvo motivo justo aceito pela Câmara Municipal.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O prazo limite regimental para a posse retardatária é de 15 dias, sob pena de incidência das regras de vacância e convocação de suplente.",
+        lawTitle: "Art. 6º, § 3º",
+        lawArticle: "Prazo de 15 dias para posse após a Sessão de Instalação, salvo motivo justo aceito pela Câmara.",
+        comments: []
+      },
+      {
+        id: 10,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "Imediatamente após a prestação do compromisso regimental na posse, os vereadores deverão apresentar declaração de bens, repetida quando do término do mandato, ambas transcritas em livro próprio, resumidas em ata e divulgadas publicamente.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Exige-se a apresentação de declaração de bens no ato da posse e ao término do mandato, garantindo-se transparência e publicidade.",
+        lawTitle: "Art. 6º, § 4º",
+        lawArticle: "Apresentação de declaração de bens na posse e no término do mandato.",
+        comments: []
+      },
+      {
+        id: 11,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "Durante a eleição da Mesa Executiva na Sessão de Instalação, é facultado o voto a cidadãos presentes na galeria que possuam título de eleitor no Município.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. A norma estabelece expressamente que 'somente poderão votar ou serem votados os Vereadores empossados'.",
+        lawTitle: "Art. 7º",
+        lawArticle: "Elegibilidade e direito de voto na eleição da Mesa restritos aos Vereadores empossados.",
+        comments: []
+      },
+      {
+        id: 12,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "Antes de proceder à eleição dos cargos da Mesa Executiva no primeiro ano da legislatura, conceder-se-á a palavra aos Candidatos à Presidência pelo tempo de até 6 (seis) minutos.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Os candidatos ao cargo de Presidente têm assegurado o uso da palavra por até 6 minutos antes da votação.",
+        lawTitle: "Art. 7º (Resolução nº 423/2016)",
+        lawArticle: "Manifestação prévia dos candidatos à Presidência pelo prazo de até 6 minutos.",
+        comments: []
+      },
+      {
+        id: 13,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "A Sessão Ordinária realizada fora do recinto oficial da Câmara Municipal, sem a devida aprovação do Plenário ou fundamentação em caso de impedimento de acesso, é considerada nula de pleno direito.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. As sessões fora do recinto oficial são consideradas nulas, ressalvado requerimento de 1/3 dos vereadores ou comprovado impedimento de acesso aprovado por 2/3.",
+        lawTitle: "Art. 3º, § 1º",
+        lawArticle: "Nulidade de sessões realizadas fora do recinto oficial sem observância das exceções regimentais.",
+        comments: []
+      },
+      {
+        id: 14,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "O compromisso regimental de posse proferido na Instalação da Câmara Municipal inclui expressamente o dever de cumprir a Constituição Federal, a Constituição do Estado e a Lei Orgânica Municipal.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O texto oficial da promessa engloba cumprir a CF, a CE, a LOM, observar as leis, desempenhar o mandato com lealdade e trabalhar pelo progresso do Município.",
+        lawTitle: "Art. 6º, § 1º",
+        lawArticle: "Compromisso regimental de posse dos vereadores.",
+        comments: []
+      },
+      {
+        id: 15,
+        category: "MÓDULO I: DA CÂMARA MUNICIPAL E DA SEDE (Arts. 1º a 7º)",
+        text: "Se o Plenário for utilizado para recepção de evento comunitário previamente autorizado, fica permitida a manutenção de cartazes de propaganda de candidatos a cargos estaduais durante o período eleitoral.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. A proibição de afixação de propaganda político-partidária ou ideológica no Plenário é peremptória e permanente.",
+        lawTitle: "Art. 4º, caput",
+        lawArticle: "Proibição de propaganda político-partidária ou ideológica no recinto do Plenário.",
+        comments: []
+      },
+      {
+        id: 16,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "A Mesa Executiva da Câmara Municipal de Paranaguá é composta pelos seguintes cargos efetivos: Presidente, Vice-Presidente, 1º Secretário, 2º Secretário e Suplente de Secretário.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A composição regimental da Mesa abrange 5 cargos: Presidente, Vice-Presidente, 1º Secretário, 2º Secretário e Suplente de Secretário.",
+        lawTitle: "Art. 8º",
+        lawArticle: "Composição da Mesa Executiva da Câmara Municipal de Paranaguá.",
+        comments: []
+      },
+      {
+        id: 17,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "O mandato dos membros da Mesa Executiva é de 2 (dois) anos, sendo vedada, em qualquer hipótese, a recondução para o mesmo cargo na eleição subsequente da mesma legislatura.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. A parte final do artigo permite expressamente a recondução para o mesmo cargo na eleição subsequente da mesma legislatura.",
+        lawTitle: "Art. 8º",
+        lawArticle: "Mandato de dois anos e possibilidade de recondução para o mesmo cargo.",
+        comments: []
+      },
+      {
+        id: 18,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "A eleição para renovação dos membros da Mesa Executiva para o segundo biênio da legislatura realiza-se no dia 20 de dezembro.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A eleição de renovação da Mesa para a segunda parte da legislatura ocorre no dia 20 de dezembro em sessão especial dirigida pela Mesa em exercício.",
+        lawTitle: "Art. 10, § 3º",
+        lawArticle: "Data de 20 de dezembro para eleição da Mesa do segundo biênio.",
+        comments: []
+      },
+      {
+        id: 19,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "A convocação da Sessão Plenária Especial para eleição de renovação da Mesa Executiva dar-se-á mediante Edital publicado com antecedência mínima de 10 (dez) dias.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Exige-se edital publicado com antecedência mínima de 10 dias.",
+        lawTitle: "Art. 10, § 3º",
+        lawArticle: "Publicação de edital com antecedência mínima de 10 dias para a sessão especial de eleição da Mesa.",
+        comments: []
+      },
+      {
+        id: 20,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "Conforme a redação atualizada do Art. 10, § 4º (dada pela Resolução nº 423/2016), a eleição dos membros da Mesa Executiva far-se-á por maioria simples dos votos nominais para cada cargo, individualmente.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O sistema antigo de cédula em urna foi substituído pela votação nominal, individualizada por cargo, por maioria simples.",
+        lawTitle: "Art. 10, § 4º (Resolução nº 423/2016)",
+        lawArticle: "Eleição da Mesa por votação nominal e individualizada por cargo, por maioria simples.",
+        comments: []
+      },
+      {
+        id: 21,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "O Suplente de Secretário considera-se integrante efetivo da Mesa Executiva desde a data de sua posse na legislatura, independentemente do exercício das funções.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. O Suplente de Secretário 'somente se considerará integrante da Mesa quando em efetivo exercício'.",
+        lawTitle: "Art. 10, § 1º",
+        lawArticle: "Condição para que o Suplente de Secretário integre a Mesa Executiva.",
+        comments: []
+      },
+      {
+        id: 22,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "Em caso de empate na eleição para determinado cargo da Mesa Executiva, realiza-se um segundo e um terceiro escrutínio; persistindo a igualdade após o terceiro escrutínio, considerar-se-á eleito o candidato mais votado nas eleições municipais do pleito corrente.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Se o empate persistir após o terceiro escrutínio, o critério de desempate regimental é a votação geral obtida pelo candidato na eleição municipal ('o mais votado entre os concorrentes').",
+        lawTitle: "Art. 12",
+        lawArticle: "Critério de desempate na eleição da Mesa após três escrutínios.",
+        comments: []
+      },
+      {
+        id: 23,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "Os vereadores eleitos para a Mesa Executiva no dia 20 de dezembro serão empossados no dia 2 de janeiro do ano subsequente, mediante termo lavrado em livro próprio.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A posse dos eleitos para o segundo biênio dá-se em 2 de janeiro do ano seguinte.",
+        lawTitle: "Art. 13 c/c Art. 10, § 3º",
+        lawArticle: "Posse da Mesa eleita para o segundo biênio em 2 de janeiro.",
+        comments: []
+      },
+      {
+        id: 24,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "Somente se modificará a composição permanente da Mesa Executiva no curso do biênio quando ocorrer vaga nos cargos de Presidente ou Vice-Presidente.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Se a vaga for do cargo de Secretário, assume o respectivo Suplente sem alteração permanente da estrutura (Art. 14, parágrafo único).",
+        lawTitle: "Art. 14, caput",
+        lawArticle: "Alteração da composição permanente da Mesa em caso de vacância de Presidente ou Vice-Presidente.",
+        comments: []
+      },
+      {
+        id: 25,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "Considerar-se-á vago o cargo da Mesa Executiva quando o seu titular licenciar-se do mandato de vereador por prazo superior a 120 (cento e vinte) dias.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O licenciamento parlamentar superior a 120 dias acarreta a vacância automática do cargo ocupado na Mesa.",
+        lawTitle: "Art. 15, inciso II",
+        lawArticle: "Vacância de cargo na Mesa por licença do mandato superior a 120 dias.",
+        comments: []
+      },
+      {
+        id: 26,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "A destituição de membro efetivo da Mesa Executiva decorrente de desídia, ineficiência ou uso do cargo para fins ilícitos depende de deliberação do Plenário pelo quórum de maioria absoluta dos vereadores da Câmara.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A destituição exige acolhimento de representação por voto da maioria absoluta dos vereadores.",
+        lawTitle: "Art. 17",
+        lawArticle: "Acolhimento de representação para destituição de membro da Mesa por maioria absoluta.",
+        comments: []
+      },
+      {
+        id: 27,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "Ocorrida a vacância de cargo na Mesa Executiva ou renúncia total de seus membros, a eleição suplementar será realizada na primeira sessão ordinária seguinte, observadas as regras regimentais.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Determina a realização de eleição suplementar na primeira sessão ordinária após a verificação da vaga.",
+        lawTitle: "Art. 18",
+        lawArticle: "Eleição suplementar na primeira sessão ordinária seguinte à vacância ou renúncia.",
+        comments: []
+      },
+      {
+        id: 28,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "A renúncia de vereador a cargo ocupado na Mesa Executiva opera efeitos a partir de justificação escrita apresentada no Plenário.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Exige-se a apresentação de justificação escrita perante o Plenário.",
+        lawTitle: "Art. 16",
+        lawArticle: "Renúncia a cargo da Mesa mediante justificação escrita no Plenário.",
+        comments: []
+      },
+      {
+        id: 29,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "O Suplente de Vereador convocado para exercer temporariamente o mandato pode ser eleito para qualquer cargo da Mesa Executiva em qualquer circunstância.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. O Suplente de Vereador convocado somente poderá ser eleito para cargo da Mesa 'quando não seja possível preenchê-lo de outro modo'.",
+        lawTitle: "Art. 11",
+        lawArticle: "Restrição à eleição de Suplente de Vereador convocado para cargo da Mesa.",
+        comments: []
+      },
+      {
+        id: 30,
+        category: "MÓDULO II: DA MESA EXECUTIVA — COMPOSIÇÃO, ELEIÇÃO E VAGAS (Arts. 8º a 18)",
+        text: "Se na Sessão de Instalação não houver número legal para a eleição da Mesa Executiva, o vereador que estiver presidindo os trabalhos deverá permanecer na presidência e convocar sessões diárias até que seja eleita a Mesa.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O Presidente dos trabalhos permanece no cargo e convoca sessões diárias até a consolidação do quórum e eleição da Mesa.",
+        lawTitle: "Art. 10, § 2º",
+        lawArticle: "Convocação de sessões diárias na ausência de quórum para eleição da Mesa na Instalação.",
+        comments: []
+      },
+      {
+        id: 31,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "Compete privativamente à Mesa da Câmara, em colegiado, propor ao Plenário projetos de resolução que criem, transformem ou extingam cargos e funções do Poder Legislativo e fixem as respectivas remunerações.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Trata-se de iniciativa legislativa reservada ao colegiado da Mesa Executiva.",
+        lawTitle: "Art. 20, inciso I",
+        lawArticle: "Iniciativa privativa da Mesa para projetos de resolução sobre cargos, funções e remunerações do Legislativo.",
+        comments: []
+      },
+      {
+        id: 32,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "A proposta parcial do Orçamento da Câmara Municipal deve ser elaborada pela Mesa e encaminhada ao Prefeito, após aprovação do Plenário, até o dia 31 de agosto.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Fixa a data de 31 de agosto para o envio da proposta orçamentária parcial do Legislativo ao Executivo.",
+        lawTitle: "Art. 20, inciso IV",
+        lawArticle: "Prazo até 31 de agosto para envio da proposta parcial do orçamento da Câmara ao Prefeito.",
+        comments: []
+      },
+      {
+        id: 33,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "As deliberações administrativas da Mesa Executiva são tomadas sempre por maioria simples dos presentes, bastando o voto do Presidente e de um Secretário em qualquer circunstância.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. O Regimento é categórico: 'A Mesa decidirá sempre por maioria de seus membros' (ou seja, maioria absoluta de seus 5 integrantes).",
+        lawTitle: "Art. 21",
+        lawArticle: "Deliberações da Mesa por maioria de seus membros.",
+        comments: []
+      },
+      {
+        id: 34,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "O Presidente da Câmara Municipal deve apresentar ao Plenário o balancete relativo aos recursos recebidos e às despesas realizadas no mês anterior até o dia 20 de cada mês.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O prazo para apresentação do balancete mensal de receitas e despesas ao Plenário é até o dia 20 de cada mês.",
+        lawTitle: "Art. 26, inciso VI c/c inciso XXVIII",
+        lawArticle: "Apresentação ao Plenário do balancete mensal até o dia 20 de cada mês.",
+        comments: []
+      },
+      {
+        id: 35,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "Quando o Presidente da Câmara estiver em substituição legal ao Prefeito Municipal, poderá exercer normalmente o direito de voto e presidir as sessões legislativas.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. O Presidente impedido/substituindo o Prefeito fica proibido de exercer qualquer atribuição com implicação na função legislativa e não integra o Plenário no período.",
+        lawTitle: "Art. 27 c/c Art. 33, § 5º",
+        lawArticle: "Impedimento do Presidente em substituição ao Prefeito para exercer funções legislativas.",
+        comments: []
+      },
+      {
+        id: 36,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "O Presidente da Câmara Municipal tem direito a voto nas votações que exijam o quórum de 2/3, nos casos de empate, na eleição e destituição da Mesa e das Comissões Permanentes.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Define o rol restrito de hipóteses em que o Presidente vota (quórum de 2/3, empate, eleições e destituições da Mesa e Comissões).",
+        lawTitle: "Art. 29",
+        lawArticle: "Hipóteses em que o Presidente da Câmara tem direito a voto.",
+        comments: []
+      },
+      {
+        id: 37,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "O Presidente da Câmara fica impedido de votar nos processos em que for interessado como denunciante ou denunciado.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Hipótese expressa de impedimento de voto por conflito de interesse.",
+        lawTitle: "Art. 29, Parágrafo Único",
+        lawArticle: "Impedimento de voto do Presidente quando interessado como denunciante ou denunciado.",
+        comments: []
+      },
+      {
+        id: 38,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "Compete ao Vice-Presidente da Câmara Municipal substituir o Presidente e promulgar e fazer publicar as leis quando o Prefeito e o Presidente da Câmara, sucessivamente, deixarem de fazê-lo, sob pena de perda do mandato de membro da Mesa.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Estabelece a sanção drástica de perda do cargo na Mesa caso o Vice omitir-se na promulgação sucessiva.",
+        lawTitle: "Art. 30, inciso III",
+        lawArticle: "Promulgação de leis pelo Vice-Presidente e sanção de perda do cargo na Mesa em caso de omissão.",
+        comments: []
+      },
+      {
+        id: 39,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "É atribuição do Primeiro Secretário constatar a presença dos vereadores ao abrir-se a sessão, fazer chamadas nominais, ler proposições e assinar as atas com o Presidente.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Elenca as competências regimentais do 1º Secretário na condução dos trabalhos em Plenário.",
+        lawTitle: "Art. 31, incisos I a VII",
+        lawArticle: "Atribuições do Primeiro Secretário na condução das sessões e documentos da Casa.",
+        comments: []
+      },
+      {
+        id: 40,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "Verificando-se a ausência dos membros efetivos da Mesa antes de iniciar a sessão ordinária, assumirá a Presidência o Suplente de Secretário e, se ausente, o vereador mais idoso presente, que convidará um Secretário ad hoc.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Define a linha de substituição eventual para a abertura dos trabalhos na falta dos titulares.",
+        lawTitle: "Art. 23",
+        lawArticle: "Substituição na abertura da sessão na ausência dos membros efetivos da Mesa.",
+        comments: []
+      },
+      {
+        id: 41,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "A Mesa Executiva deve reunir-se obrigatoriamente, independentemente do Plenário, pelo menos uma vez por semana para deliberar sobre a gestão da Câmara.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. A periodicidade mínima fixada é quinzenal ('pelo menos quinzenalmente'), e não semanal.",
+        lawTitle: "Art. 24, Parágrafo Único",
+        lawArticle: "Reuniões da Mesa pelo menos quinzenalmente, independentemente do Plenário.",
+        comments: []
+      },
+      {
+        id: 42,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "Os autógrafos dos projetos de lei aprovados pela Câmara para remessa ao Poder Executivo devem ser assinados pelo colegiado da Mesa Executiva.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Compete à Mesa privativamente em colegiado autografar os projetos aprovados.",
+        lawTitle: "Art. 20, inciso XII",
+        lawArticle: "Assinatura de autógrafos dos projetos aprovados pela Mesa.",
+        comments: []
+      },
+      {
+        id: 43,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "O Presidente da Câmara pode oferecer proposições ao Plenário, devendo, contudo, afastar-se da Mesa enquanto estiverem sendo discutidas ou votadas.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Regra de desimpedimento e imparcialidade na condução dos trabalhos da Mesa.",
+        lawTitle: "Art. 28",
+        lawArticle: "Afastamento da presidência durante discussão ou votação de proposição de autoria do Presidente.",
+        comments: []
+      },
+      {
+        id: 44,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "A prestação de contas do exercício anterior da Câmara Municipal deve ser enviada ao Prefeito Municipal para consolidação até o dia 1º de março.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Determina a remessa das contas da Câmara ao Prefeito até o primeiro dia de março.",
+        lawTitle: "Art. 20, inciso V",
+        lawArticle: "Prazo até 1º de março para encaminhamento das contas do exercício anterior ao Prefeito.",
+        comments: []
+      },
+      {
+        id: 45,
+        category: "MÓDULO III: DAS ATRIBUIÇÕES DA MESA E DE SEUS MEMBROS (Arts. 19 a 32)",
+        text: "Compete ao Segundo Secretário assinar os atos da Mesa juntamente com o Presidente e o Primeiro Secretário, bem como proceder à leitura da ata das respectivas sessões.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Atribuição regimental expressa do 2º Secretário.",
+        lawTitle: "Art. 32, Parágrafo Único",
+        lawArticle: "Atribuições do Segundo Secretário quanto aos atos da Mesa e leitura de atas.",
+        comments: []
+      },
+      {
+        id: 46,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "As Comissões Permanentes da Câmara Municipal de Paranaguá são compostas por 3 (três) vereadores, exceto a Comissão de Assuntos Portuários e Turismo, que possui 5 (cinco) membros em sua composição.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A Comissão de Assuntos Portuários e Turismo tem 5 integrantes.",
+        lawTitle: "Art. 36, § 1º (Resolução nº 442/2019)",
+        lawArticle: "Composição numérica das Comissões Permanentes e exceção da Comissão de Assuntos Portuários e Turismo.",
+        comments: []
+      },
+      {
+        id: 47,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "As Comissões Especiais de Inquérito (CEI) serão criadas mediante requerimento subscrito por, no mínimo, 1/3 (um terço) dos vereadores, para apuração de fato determinado e por prazo certo.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Trata-se de direito da minoria qualificada de 1/3 para a constituição da CEI.",
+        lawTitle: "Art. 40 c/c Art. 47-A (Resolução nº 436/2018)",
+        lawArticle: "Criação de Comissão Especial de Inquérito a requerimento de pelo menos 1/3 dos vereadores.",
+        comments: []
+      },
+      {
+        id: 48,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "Podem funcionar simultaneamente na Câmara Municipal de Paranaguá no máximo 2 (duas) Comissões Especiais de Inquérito (CEI).",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. 'Não se constituirá nova Comissão Especial de Inquérito, enquanto 2 (duas) outras estiverem em funcionamento.'",
+        lawTitle: "Art. 47-A, Parágrafo Único (Resolução nº 436/2018)",
+        lawArticle: "Limite simultâneo de 2 Comissões Especiais de Inquérito em funcionamento.",
+        comments: []
+      },
+      {
+        id: 49,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "O mesmo vereador poderá ser eleito para integrar até 3 (três) Comissões Permanentes distintas na mesma sessão legislativa.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. O limite regimental é de no máximo duas comissões por parlamentar: 'O mesmo Vereador não poderá ser eleito para mais de duas Comissões.'",
+        lawTitle: "Art. 46, § 5º (Resolução nº 467/2021)",
+        lawArticle: "Limite máximo de duas Comissões Permanentes por vereador.",
+        comments: []
+      },
+      {
+        id: 50,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "O vereador integrante de Comissão Permanente será destituído da mesma caso falte injustificadamente a 3 (três) reuniões ordinárias consecutivas ou 5 (cinco) intercaladas.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A destituição por inassiduidade não justificada ocorre ao atingir 3 faltas consecutivas ou 5 intercaladas.",
+        lawTitle: "Art. 50, caput",
+        lawArticle: "Destituição de membro de comissão por faltas injustificadas (3 consecutivas ou 5 intercaladas).",
+        comments: []
+      },
+      {
+        id: 51,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "Quando o parecer da Comissão de Justiça e Redação Final concluir pela unânime inconstitucionalidade de um projeto de lei, o processo é submetido imediatamente ao Plenário para votação única em regime de urgência.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. Diante de parecer desfavorável acompanhado de parecer jurídico contrário, notifica-se o autor para adequação em 15 dias. Se não adequar ou persistir o vício, a matéria é arquivada, cabendo recurso ao Plenário em 10 dias com apoio de 3 vereadores.",
+        lawTitle: "Art. 67, §§ 2º a 4º (Resolução nº 453/2019)",
+        lawArticle: "Procedimento diante de parecer de inconstitucionalidade/ilegalidade na Comissão de Justiça.",
+        comments: []
+      },
+      {
+        id: 52,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "Compete à Comissão de Justiça e Redação Final opinar sobre projetos que versem sobre denominação de vias e logradouros públicos, concessão de licença ao Prefeito e organização administrativa do Município.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Define o mérito administrativo atribuído à Comissão de Justiça.",
+        lawTitle: "Art. 67, § 7º (Resolução nº 453/2019)",
+        lawArticle: "Competências da Comissão de Justiça e Redação Final.",
+        comments: []
+      },
+      {
+        id: 53,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "O prazo geral para qualquer Comissão Permanente emitir parecer sobre matéria ordinária recebida é de 10 (dez) dias.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Fixa em 10 dias o prazo regulamentar das comissões permanentes.",
+        lawTitle: "Art. 59, caput",
+        lawArticle: "Prazo geral de 10 dias para emissão de parecer pelas Comissões Permanentes.",
+        comments: []
+      },
+      {
+        id: 54,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "O prazo regimental de 10 dias da Comissão Permanente para emissão de parecer será duplicado quando se tratar de proposta orçamentária, diretrizes orçamentárias, plano plurianual e prestação de contas.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O prazo é duplicado (20 dias) para matérias orçamentárias/contas e triplicado (30 dias) para codificações.",
+        lawTitle: "Art. 59, § 1º",
+        lawArticle: "Duplicação do prazo de parecer em matérias orçamentárias e prestação de contas.",
+        comments: []
+      },
+      {
+        id: 55,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "É vedado ao Presidente da Câmara Municipal e ao vereador licenciado integrar Comissões Permanentes.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Veda expressamente a eleição do Presidente da Câmara e de vereador afastado para as comissões.",
+        lawTitle: "Art. 46, § 2º (Resolução nº 467/2021)",
+        lawArticle: "Vedação de participação do Presidente da Câmara e de vereador licenciado em Comissões Permanentes.",
+        comments: []
+      },
+      {
+        id: 56,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "A Procuradoria Especial da Mulher é um órgão da Câmara Municipal criado para zelar pela igualdade e combate à violência, tendo sua estrutura e coordenação designadas pelo Presidente da Câmara a cada 2 (dois) anos, acompanhando a eleição da Mesa Diretora.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Mandato de 2 anos vinculado à periodicidade da eleição da Mesa Diretora.",
+        lawTitle: "Art. 74-B (Resolução nº 472/2021)",
+        lawArticle: "Designação da coordenação da Procuradoria Especial da Mulher a cada 2 anos.",
+        comments: []
+      },
+      {
+        id: 57,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "Na ausência de vereadoras em número suficiente para os cargos da Procuradoria Especial da Mulher, o Presidente da Câmara pode designar vereadores do sexo masculino para compor o órgão.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Permite a inclusão de vereadores na falta de número suficiente de vereadoras.",
+        lawTitle: "Art. 74-A, Parágrafo Único c/c Art. 74-D (Resolução nº 472/2021)",
+        lawArticle: "Composição da Procuradoria Especial da Mulher na insuficiência numérica de vereadoras.",
+        comments: []
+      },
+      {
+        id: 58,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "Quando um projeto tramita por múltiplos órgãos técnicos, a Comissão de Finanças e Orçamento manifesta-se obrigatoriamente por último.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A tramitação inicia-se na Comissão de Justiça e encerra-se obrigatoriamente na Comissão de Finanças.",
+        lawTitle: "Art. 63",
+        lawArticle: "Ordem de manifestação das comissões, encerrando-se na Comissão de Finanças e Orçamento.",
+        comments: []
+      },
+      {
+        id: 59,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "Quando o relator da Comissão Permanente não apresentar o parecer no prazo regimental de 7 dias, o Presidente da Comissão deverá evocar o expediente para emitir parecer em 48 (quarenta e oito) horas.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Mecanismo regimental para evitar o travamento da tramitação na comissão.",
+        lawTitle: "Art. 57, inciso VII c/c Art. 58",
+        lawArticle: "Avocação do expediente pelo Presidente da Comissão em caso de descumprimento de prazo pelo relator.",
+        comments: []
+      },
+      {
+        id: 60,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "Se a Comissão Permanente não emitir parecer no prazo legal e o Presidente da Câmara nomear relator ad hoc, este disporá do prazo de 5 (cinco) dias.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O relator ad hoc tem 5 dias para proferir o parecer.",
+        lawTitle: "Art. 65, caput",
+        lawArticle: "Prazo de 5 dias para o relator ad hoc designado pela Presidência.",
+        comments: []
+      },
+      {
+        id: 61,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "A Comissão de Ética e Decoro Parlamentar é uma comissão permanente instituída pela Resolução nº 411/2015 para zelar pela dignidade do mandato e preservação da ética na Câmara.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Previsão regimental e do Código de Ética e Decoro Parlamentar.",
+        lawTitle: "Art. 37, parágrafo único, item VI c/c Resolução nº 411/2015",
+        lawArticle: "Comissão de Ética e Decoro Parlamentar como comissão permanente.",
+        comments: []
+      },
+      {
+        id: 62,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "A denominação atualizada da Comissão Permanente prevista no Art. 37, VII (alterada pela Resolução nº 484/2023) é Comissão de Direitos Humanos, Cidadania, Segurança Pública, Defesa das Pessoas com Deficiência e da Família.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Denominação estabelecida pela Resolução nº 484/2023.",
+        lawTitle: "Art. 70-A (Resolução nº 484/2023)",
+        lawArticle: "Atualização da denominação da Comissão de Direitos Humanos, Cidadania, Segurança Pública, Defesa das Pessoas com Deficiência e da Família.",
+        comments: []
+      },
+      {
+        id: 63,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "Nas reuniões das Comissões Permanentes, a concessão de vistas de matérias ao membro que a solicitar será pelo prazo improrrogável de 3 (três) dias, exceto em regime de urgência.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Fixa o prazo de vistas em 3 dias.",
+        lawTitle: "Art. 57, inciso VI",
+        lawArticle: "Concessão de vista pelo prazo de 3 dias nas reuniões das Comissões.",
+        comments: []
+      },
+      {
+        id: 64,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "As deliberações no âmbito de qualquer Comissão Permanente são tomadas por maioria de votos dos seus membros.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. As comissões deliberam por maioria de votos.",
+        lawTitle: "Art. 61, caput",
+        lawArticle: "Deliberação das Comissões Permanentes por maioria de votos.",
+        comments: []
+      },
+      {
+        id: 65,
+        category: "MÓDULO IV: DO PLENÁRIO, COMISSÕES E PROCURADORIA DA MULHER (Arts. 33 a 74-J)",
+        text: "O parecer de Comissão Permanente rejeitado pela maioria de seus membros obriga o relator originário a assinar a manifestação vencedora como se sua fosse, sem direito a voto vencido.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. Se as conclusões do relator forem rejeitadas, o parecer consistirá da manifestação contrária, assinando o relator como vencido, cabendo voto vencido em separado.",
+        lawTitle: "Art. 61, § 1º e § 4º",
+        lawArticle: "Rejeição do parecer do relator, assinatura como vencido e voto vencido em separado.",
+        comments: []
+      },
+      {
+        id: 66,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "Nos termos do Art. 79-A, § 7º (acrescido pela Resolução nº 492/2025), o vereador que faltar injustificadamente à sessão plenária ordinária sofrerá no seu subsídio o desconto proporcional de 1/30 por sessão.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Desconto exato de 1/30 do subsídio por sessão faltosa não justificada.",
+        lawTitle: "Art. 79-A, § 7º (Resolução nº 492/2025)",
+        lawArticle: "Desconto de 1/30 do subsídio por falta injustificada à sessão plenária ordinária.",
+        comments: []
+      },
+      {
+        id: 67,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "De acordo com o Regimento Interno (Resolução nº 492/2025), a Licença Paternidade concedida ao vereador por nascimento ou adoção de filho é de 15 (quinze) dias consecutivos.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Fixa expressamente 15 dias de licença paternidade.",
+        lawTitle: "Art. 79-A, § 2º, inciso IV (Resolução nº 492/2025)",
+        lawArticle: "Licença paternidade de 15 dias consecutivos por nascimento ou adoção.",
+        comments: []
+      },
+      {
+        id: 68,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "A Licença Gestante assegurada à vereadora (Resolução nº 492/2025) por nascimento ou adoção de criança é de 180 dias corridos.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A norma atualizada fixou o prazo em 180 dias corridos.",
+        lawTitle: "Art. 79-A, § 2º, inciso V (Resolução nº 492/2025)",
+        lawArticle: "Licença gestante de 180 dias corridos por nascimento ou adoção.",
+        comments: []
+      },
+      {
+        id: 69,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "O atestado médico para justificativa de falta do vereador à sessão plenária deve ser apresentado à Presidência no prazo máximo de 3 (três) dias úteis após a sua expedição.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Exige protocolo do documento em até 3 dias úteis.",
+        lawTitle: "Art. 79-A, § 3º, inciso I (Resolução nº 492/2025)",
+        lawArticle: "Prazo de 3 dias úteis para apresentação de atestado médico à Presidência.",
+        comments: []
+      },
+      {
+        id: 70,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "O vereador poderá licenciar-se do mandato para tratar de interesses particulares por prazo que, por sessão legislativa, não exceda a 120 (cento e vinte) dias.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Limite máximo de 120 dias por sessão legislativa para assuntos particulares.",
+        lawTitle: "Art. 79, inciso II",
+        lawArticle: "Licença para tratar de interesses particulares até 120 dias por sessão legislativa.",
+        comments: []
+      },
+      {
+        id: 71,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "O vereador investido no cargo de Secretário Municipal será considerado automaticamente licenciado do mandato, sendo-lhe facultado optar pela remuneração da vereança.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Regra constitucional e regimental de licenciamento com opção remuneratória.",
+        lawTitle: "Art. 79, § 3º",
+        lawArticle: "Licenciamento automático do vereador investido no cargo de Secretário Municipal.",
+        comments: []
+      },
+      {
+        id: 72,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "O traje obrigatório para os vereadores nas Sessões Ordinárias e Extraordinárias é traje com paletó (e a vereadora formalmente trajada).",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Para sessões ordinárias/extraordinárias exige-se traje com paletó. Traje social com gravata é exigido para Sessões Solenes.",
+        lawTitle: "Art. 77, inciso V",
+        lawArticle: "Indumentária exigida para vereadores nas sessões.",
+        comments: []
+      },
+      {
+        id: 73,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "A verba de representação do Presidente da Câmara Municipal integra a sua remuneração e não poderá exceder a 2/3 (dois terços) da que for fixada para o Prefeito Municipal.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Teto regimental da verba de representação da Presidência do Legislativo.",
+        lawTitle: "Art. 91, § 2º",
+        lawArticle: "Limite da verba de representação do Presidente da Câmara.",
+        comments: []
+      },
+      {
+        id: 74,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "É permitido a vereadores que não ocupem o cargo de Presidente da Câmara perceber verba de representação mensal, desde que sejam presidentes de Comissões Permanentes.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. 'É vedado a qualquer outro Vereador perceber verba de representação.'",
+        lawTitle: "Art. 91, § 3º",
+        lawArticle: "Vedação de percepção de verba de representação aos demais vereadores.",
+        comments: []
+      },
+      {
+        id: 75,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "Durante os períodos de recesso parlamentar, a remuneração dos vereadores sofrerá redução proporcional de 50%.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. 'No recesso, a remuneração dos Vereadores será integral.'",
+        lawTitle: "Art. 91, § 4º",
+        lawArticle: "Integralidade da remuneração dos vereadores durante o recesso parlamentar.",
+        comments: []
+      },
+      {
+        id: 76,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "As remunerações do Prefeito, Vice-Prefeito e Vereadores serão fixadas pela Câmara Municipal no último ano da legislatura, até 30 (trinta) dias antes das eleições municipais.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Regra de anterioridade da fixação dos subsídios (30 dias antes do pleito municipal).",
+        lawTitle: "Art. 90, caput",
+        lawArticle: "Prazo de fixação dos subsídios até 30 dias antes das eleições municipais.",
+        comments: []
+      },
+      {
+        id: 77,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "O Suplente de Vereador convocado para assumir a vaga decorrente de licença do titular deverá tomar posse no prazo de 15 (quinze) dias a contar da convocação, sob pena de ser considerado renunciante.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Prazo limite de 15 dias sob pena de perda do direito à suplência.",
+        lawTitle: "Art. 82, § 1º",
+        lawArticle: "Prazo de 15 dias para posse do suplente convocado.",
+        comments: []
+      },
+      {
+        id: 78,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "O Líder do Governo indicado pelo Prefeito possui a prerrogativa regimental de solicitar votações em bloco e a retirada de matérias.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Prevê expressamente o poder de requerer votação em bloco e retirada de projetos.",
+        lawTitle: "Art. 84, § 2º (Resolução nº 446/2019)",
+        lawArticle: "Prerrogativas regimentais do Líder do Governo.",
+        comments: []
+      },
+      {
+        id: 79,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "Vereadores integrantes da Mesa Executiva podem exercer cumulativamente a liderança de suas bancadas partidárias.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. 'As lideranças não poderão ser exercidas por integrantes da Mesa, exceto o Suplente de Secretário.'",
+        lawTitle: "Art. 86",
+        lawArticle: "Vedação do exercício de lideranças por integrantes da Mesa, ressalvado o Suplente de Secretário.",
+        comments: []
+      },
+      {
+        id: 80,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "Sempre que um vereador cometer excesso de linguagem ou conduta em Plenário, a primeira medida punitiva aplicável pelo Presidente é a advertência em Plenário.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O poder de polícia do Presidente inicia-se pela advertência verbal em Plenário.",
+        lawTitle: "Art. 78, inciso I",
+        lawArticle: "Gradação de medidas disciplinares em Plenário iniciando-se pela advertência.",
+        comments: []
+      },
+      {
+        id: 81,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "A frequência dos vereadores às sessões plenárias será publicada mensalmente no portal oficial da Câmara Municipal de Paranaguá.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Exigência de transparência pública ativa da assiduidade.",
+        lawTitle: "Art. 79-A, § 6º (Resolução nº 492/2025)",
+        lawArticle: "Publicação mensal da frequência dos vereadores no portal oficial da Câmara.",
+        comments: []
+      },
+      {
+        id: 82,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "O vereador ausente do Município em missão oficial autorizada da Câmara faz jus ao ressarcimento de despesas de locomoção, alojamento e alimentação mediante comprovação legal dos gastos realizados.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Exige sempre a devida comprovação documental na forma da lei.",
+        lawTitle: "Art. 95",
+        lawArticle: "Ressarcimento de despesas de missão oficial mediante comprovação legal.",
+        comments: []
+      },
+      {
+        id: 83,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "O vereador licenciado para tratar de saúde própria faz jus ao recebimento integral de seu subsídio parlamentar.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Para fins remuneratórios, considera-se em exercício o vereador em licença médica comprovada.",
+        lawTitle: "Art. 79, § 2º",
+        lawArticle: "Direito ao subsídio integral durante licença para tratamento de saúde.",
+        comments: []
+      },
+      {
+        id: 84,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "A não fixação das remunerações do Prefeito e Vereadores no prazo regimental antes das eleições resultará na manutenção dos critérios vigentes com atualização monetária pelo índice oficial sobre o valor de dezembro.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Regra de continuidade remuneratória indexada.",
+        lawTitle: "Art. 94 e Parágrafo Único",
+        lawArticle: "Manutenção dos critérios e atualização monetária em caso de omissão na fixação dos subsídios.",
+        comments: []
+      },
+      {
+        id: 85,
+        category: "MÓDULO V: DOS VEREADORES, DIREITOS, DEVERES, FALTAS E SUBSÍDIOS (Arts. 75 a 95)",
+        text: "O vereador ausente do país deve obrigatoriamente comunicar sua viagem ao Presidente da Câmara, especificando o destino e dados de localização.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Dever ético fundamental previsto no Código de Ética e Decoro Parlamentar.",
+        lawTitle: "Código de Ética (Resolução nº 411/2015), Art. 3º, inciso XII",
+        lawArticle: "Comunicação obrigatória de saída do país à Presidência com destino e localização.",
+        comments: []
+      },
+      {
+        id: 86,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "Projeto de Decreto Legislativo é a modalidade de proposição adequada para regular matérias de exclusiva competência da Câmara Municipal, sem sanção do Prefeito, mas que possuam efeito externo.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Decretos Legislativos tratam de matéria exclusiva com efeitos externos (ex: contas, honrarias). Resoluções cuidam da economia interna.",
+        lawTitle: "Art. 100 c/c Art. 101",
+        lawArticle: "Espécies de proposições: Projeto de Decreto Legislativo e Projeto de Resolução.",
+        comments: []
+      },
+      {
+        id: 87,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "Proposição é toda matéria sujeita à deliberação do Plenário da Câmara Municipal.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Conceito regimental amplo de proposição.",
+        lawTitle: "Art. 96",
+        lawArticle: "Conceito regimental de proposição.",
+        comments: []
+      },
+      {
+        id: 88,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "A proposição apresentada por vereador ou comissão para substituir integralmente outro projeto já apresentado sobre o mesmo assunto denomina-se Substitutivo.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Define a figura do projeto substitutivo.",
+        lawTitle: "Art. 103",
+        lawArticle: "Conceito de substitutivo.",
+        comments: []
+      },
+      {
+        id: 89,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "É permitido a qualquer vereador apresentar substitutivo parcial a um projeto de lei, bem como apresentar múltiplos substitutivos ao mesmo texto na mesma fase.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. Veda explicitamente o substitutivo parcial ou a apresentação de mais de um substitutivo ao mesmo projeto.",
+        lawTitle: "Art. 103, Parágrafo Único",
+        lawArticle: "Vedação de substitutivo parcial e de mais de um substitutivo ao mesmo projeto.",
+        comments: []
+      },
+      {
+        id: 90,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "A emenda que acrescenta novas disposições aos termos de um artigo, parágrafo ou inciso de um projeto é classificada como Emenda aditiva.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Conceituação técnica de emenda aditiva.",
+        lawTitle: "Art. 104, § 4º",
+        lawArticle: "Conceito de emenda aditiva.",
+        comments: []
+      },
+      {
+        id: 91,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "A proposição escrita pela qual o vereador sugere aos poderes competentes a adoção de providências, realização de atos administrativos ou envio de projetos de iniciativa exclusiva denomina-se Indicação.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Redação dada pela Resolução nº 440/2018.",
+        lawTitle: "Art. 107 (Resolução nº 440/2018)",
+        lawArticle: "Conceito regimental de Indicação.",
+        comments: []
+      },
+      {
+        id: 92,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "As Indicações apresentadas pelos vereadores no expediente são lidas no expediente e encaminhadas a quem de direito, independentemente de deliberação do Plenário.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. As indicações independem de votação em Plenário para seu encaminhamento.",
+        lawTitle: "Art. 124, caput",
+        lawArticle: "Encaminhamento de indicações independentemente de deliberação do Plenário.",
+        comments: []
+      },
+      {
+        id: 93,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "Os requerimentos verbais solicitando palavra, leitura de matérias, verificação de quórum ou retificação de ata são decididos imediatamente pelo Presidente da Câmara.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Requerimentos verbais de rotina são decididos despachadamente pela Presidência.",
+        lawTitle: "Art. 108, § 1º",
+        lawArticle: "Decisão imediata pela Presidência de requerimentos verbais.",
+        comments: []
+      },
+      {
+        id: 94,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "Conforme a Resolução nº 446/2019, as proposições e requerimentos sujeitos à deliberação do Plenário (Art. 108, § 3º) devem ser protocolados na Secretaria da Câmara até às 19 (dezenove) horas do dia estipulado para protocolo.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Horário limite de protocolo estabelecido em 19h.",
+        lawTitle: "Art. 125, caput (Resolução nº 446/2019)",
+        lawArticle: "Horário limite de 19 horas para protocolo de proposições e requerimentos sujeitos à deliberação do Plenário.",
+        comments: []
+      },
+      {
+        id: 95,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "O número de requerimentos escritos sujeitos a debate que integrarão a Ordem do Dia de cada sessão ordinária é limitado a 10 (dez) no total, sendo no máximo 1 (um) por vereador.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Teto numérico por sessão e por parlamentar para pautar requerimentos.",
+        lawTitle: "Art. 125, § 2º (Resolução nº 446/2019)",
+        lawArticle: "Limite de 10 requerimentos escritos sujeitos a debate por sessão ordinária, até 1 por vereador.",
+        comments: []
+      },
+      {
+        id: 96,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "Emendas e subemendas ordinárias a projetos em pauta devem ser apresentadas à Mesa com antecedência mínima de 24 (vinte e quatro) horas antes do início da sessão.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Prazo geral de 24 horas de antecedência para emendas.",
+        lawTitle: "Art. 113, caput",
+        lawArticle: "Antecedência mínima de 24 horas para apresentação de emendas e subemendas.",
+        comments: []
+      },
+      {
+        id: 97,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "As emendas à proposta do Plano Plurianual, das Diretrizes Orçamentárias e do Orçamento Anual devem ser oferecidas no prazo de 10 (dez) dias a contar da inserção da matéria no expediente.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Fixa em 10 dias o prazo de emendamento às leis orçamentárias.",
+        lawTitle: "Art. 113, § 1º c/c Art. 196, Parágrafo Único",
+        lawArticle: "Prazo de 10 dias para emendas às propostas do PPA, LDO e LOA.",
+        comments: []
+      },
+      {
+        id: 98,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "O Presidente da Câmara recusará a aceitação de proposição quando versar sobre assunto de competência exclusiva do Prefeito e for apresentada por vereador.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Vício formal de iniciativa reservada ao Chefe do Executivo.",
+        lawTitle: "Art. 115, inciso IX",
+        lawArticle: "Recusa de proposição por vício de iniciativa privativa do Prefeito.",
+        comments: []
+      },
+      {
+        id: 99,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "No início de cada legislatura, a Mesa ordenará o arquivamento de todas as proposições apresentadas na legislatura anterior que se achem sem parecer, salvo as sujeitas a deliberação em prazo certo.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Regra de arquivamento ao início de cada legislatura.",
+        lawTitle: "Art. 118",
+        lawArticle: "Arquivamento de proposições sem parecer ao início de cada legislatura.",
+        comments: []
+      },
+      {
+        id: 100,
+        category: "MÓDULO VI: DAS PROPOSIÇÕES E DA SUA FORMA (Arts. 96 a 119)",
+        text: "Os requerimentos que expressam votos de louvor, congratulações, pesar ou repúdio serão lidos no expediente e encaminhados aos destinatários diretamente pelo gabinete do vereador proponente.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Tramitação simplificada de votos de louvor, congratulações, pesar ou repúdio.",
+        lawTitle: "Art. 108, § 4º (Resolução nº 397/2014)",
+        lawArticle: "Encaminhamento direto de requerimentos de votos de louvor, congratulações, pesar ou repúdio.",
+        comments: []
+      },
+      {
+        id: 101,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "Recebida qualquer proposição escrita, o Presidente da Câmara determinará a sua tramitação no prazo máximo de 3 (três) dias.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Prazo para despacho inicial de distribuição.",
+        lawTitle: "Art. 120, Parágrafo Único (Resolução nº 355/2010)",
+        lawArticle: "Prazo de 3 dias para despacho inicial de tramitação de proposição escrita.",
+        comments: []
+      },
+      {
+        id: 102,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "O recurso contra decisão do Presidente da Câmara que indeferir proposição ou questão de ordem deve ser interposto no prazo de 5 (cinco) dias e encaminhado para parecer da Comissão de Justiça e Redação Final.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O recurso regimental vai para análise jurídica e parecer da Comissão de Justiça.",
+        lawTitle: "Art. 127",
+        lawArticle: "Recurso contra decisão da Presidência no prazo de 5 dias com parecer da Comissão de Justiça.",
+        comments: []
+      },
+      {
+        id: 103,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "A concessão do regime de urgência especial para determinado projeto de lei exige deliberação do Plenário e implica o levantamento imediato da sessão para que as comissões competentes se pronunciem conjuntamente.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Procedimento excepcional do regime de urgência especial.",
+        lawTitle: "Art. 128, § 2º",
+        lawArticle: "Regime de urgência especial e parecer conjunto imediato das comissões.",
+        comments: []
+      },
+      {
+        id: 104,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "Serão incluídos automaticamente no regime de urgência simples, independentemente de manifestação do Plenário, os projetos de lei do Executivo sujeitos a prazo quando escoadas as 3 últimas sessões do prazo, e o veto quando escoadas 2/3 do prazo.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Urgência simples automática pelo decurso de prazo.",
+        lawTitle: "Art. 129, Parágrafo Único, incisos II e III",
+        lawArticle: "Inclusão automática no regime de urgência simples por decurso de prazo.",
+        comments: []
+      },
+      {
+        id: 105,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "Caso não seja possível obter de imediato o parecer conjunto das Comissões para projeto colocado em urgência especial, a matéria passará a tramitar no regime de urgência simples.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Regra de conversão da urgência especial em simples em caso de inviabilidade de parecer simultâneo imediato.",
+        lawTitle: "Art. 128, § 3º",
+        lawArticle: "Conversão da urgência especial em urgência simples quando inviável o parecer conjunto imediato.",
+        comments: []
+      },
+      {
+        id: 106,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "Quando, por extravio ou retenção indevida, não for possível o andamento de proposição com prazos vencidos, caberá ao Presidente determinar a reconstituição do processo e sua retramitação, ouvida a Mesa.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Procedimento de restauração de autos extraviados ou retidos.",
+        lawTitle: "Art. 131",
+        lawArticle: "Reconstituição e retramitação de proposição extraviada ou retida indevidamente.",
+        comments: []
+      },
+      {
+        id: 107,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "Os projetos originários elaborados pela Mesa ou por Comissão Permanente em matérias de sua competência dispensam pareceres para apreciação do Plenário, quando por elas requerido e a audiência não for obrigatória.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Dispensa de parecer técnico para projetos de autoria própria da Mesa/Comissão.",
+        lawTitle: "Art. 121, § 3º",
+        lawArticle: "Dispensa de parecer para projetos de iniciativa da Mesa ou de Comissão em matéria de sua competência.",
+        comments: []
+      },
+      {
+        id: 108,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "Se qualquer vereador manifestar a intenção de discutir requerimento escrito sujeito a deliberação, o requerimento será remetido ao expediente e à Ordem do Dia da sessão seguinte.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O pedido de discussão adia a deliberação do requerimento para a sessão ordinária subsequente.",
+        lawTitle: "Art. 125, § 1º (Resolução nº 446/2019)",
+        lawArticle: "Adiamento da deliberação de requerimento escrito para a sessão seguinte mediante pedido de discussão.",
+        comments: []
+      },
+      {
+        id: 109,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "Não se concede adiamento de discussão para matérias que se achem figurando em regime de urgência especial ou urgência simples.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Incompatibilidade entre a natureza do regime de urgência e o pedido de adiamento.",
+        lawTitle: "Art. 166, § 3º",
+        lawArticle: "Vedação de adiamento de discussão em matérias sob regime de urgência especial ou simples.",
+        comments: []
+      },
+      {
+        id: 110,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "O prazo máximo para vistas de proposição concedidas em Plenário para estudo de vereador é de 3 (três) dias.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Fixa em 3 dias o prazo limite de vistas plenárias.",
+        lawTitle: "Art. 166, § 5º",
+        lawArticle: "Prazo de 3 dias para vistas de proposição em Plenário.",
+        comments: []
+      },
+      {
+        id: 111,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "As proposições em regime de urgência especial são submetidas a duas discussões plenárias antes da deliberação final.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. Matérias em regime de urgência especial (e urgência simples) têm discussão única.",
+        lawTitle: "Art. 160, inciso I",
+        lawArticle: "Discussão única para proposições em regime de urgência especial ou simples.",
+        comments: []
+      },
+      {
+        id: 112,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "Durante os debates da Ordem do Dia, requerimentos incidentais que se refiram estritamente à matéria em discussão serão deliberados pelo Plenário sem sofrer discussão, admitindo-se apenas encaminhamento de votação pelo proponente e líderes.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Requerimentos procedimentais de Plenário têm deliberação direta e sem debate.",
+        lawTitle: "Art. 126",
+        lawArticle: "Deliberação direta de requerimentos incidentais referentes à matéria em discussão.",
+        comments: []
+      },
+      {
+        id: 113,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "O veto do Executivo, quando escoadas 2/3 (duas terças) partes do prazo legal para sua apreciação pela Câmara, entra automaticamente em regime de urgência simples.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Dispositivo que previne o trancamento indefinido de pauta por veto.",
+        lawTitle: "Art. 129, Parágrafo Único, inciso III",
+        lawArticle: "Urgência simples automática para veto quando transcorridos 2/3 do prazo de apreciação.",
+        comments: []
+      },
+      {
+        id: 114,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "Na tramitação da proposta orçamentária (LOA), a Comissão de Finanças e Orçamento dispõe do prazo de 20 (vinte) dias para emitir seu parecer após o encerramento das emendas.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O prazo específico da Comissão de Finanças para relatar o Orçamento é de 20 dias.",
+        lawTitle: "Art. 197",
+        lawArticle: "Prazo de 20 dias da Comissão de Finanças e Orçamento para parecer sobre a proposta orçamentária.",
+        comments: []
+      },
+      {
+        id: 115,
+        category: "MÓDULO VII: DA TRAMITAÇÃO DAS PROPOSIÇÕES E REGIMES DE URGÊNCIA (Arts. 120 a 131)",
+        text: "Projetos de substitutivo apresentados por comissão permanente dispensam o envio do processo à própria comissão autora para novo parecer.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. 'No caso do projeto substitutivo oferecido por determinada Comissão, ficará prejudicada a remessa do mesmo à sua própria autora.'",
+        lawTitle: "Art. 121, § 2º",
+        lawArticle: "Dispensa de remessa à própria comissão autora de projeto substitutivo por ela oferecido.",
+        comments: []
+      },
+      {
+        id: 116,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "Conforme a redação do Art. 135 (dada pela Resolução nº 489/2025), as Sessões Ordinárias da Câmara Municipal de Paranaguá realizam-se às segundas e terças-feiras, com início às 18h30 (dezoito e trinta) horas.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O horário oficial atualizado de início das sessões ordinárias é 18h30 nas segundas e terças-feiras.",
+        lawTitle: "Art. 135 (Resolução nº 489/2025)",
+        lawArticle: "Dias e horário de início das Sessões Ordinárias às segundas e terças-feiras às 18h30.",
+        comments: []
+      },
+      {
+        id: 117,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "A duração máxima da Sessão Ordinária é de 02h30min (duas horas e trinta minutos), podendo ser prorrogada por tempo total nunca superior a 01 (uma) hora.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Fixa a duração padrão de 2h30min e o teto de prorrogação de 1 hora.",
+        lawTitle: "Art. 135 (Resolução nº 489/2025)",
+        lawArticle: "Duração da Sessão Ordinária e limite de prorrogação.",
+        comments: []
+      },
+      {
+        id: 118,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "O período anual de funcionamento da Câmara Municipal em Sessões Ordinárias compreende de 02 de fevereiro a 17 de julho e de 1º de agosto a 22 de dezembro.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Define os dois períodos de sessão legislativa anual e os recessos.",
+        lawTitle: "Art. 134 (Resolução nº 326/2006)",
+        lawArticle: "Períodos de funcionamento ordinário da Câmara Municipal.",
+        comments: []
+      },
+      {
+        id: 119,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "Para a abertura da Sessão Plenária Ordinária exige-se a presença de pelo menos 1/3 (um terço) dos vereadores que integram a Câmara Municipal.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O quórum de abertura/instalação da sessão é 1/3 dos membros.",
+        lawTitle: "Art. 139",
+        lawArticle: "Quórum de 1/3 para abertura das sessões.",
+        comments: []
+      },
+      {
+        id: 120,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "Para a transição do Expediente para a Ordem do Dia e início das deliberações em Sessão Ordinária, exige-se a presença da maioria absoluta dos vereadores.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A Ordem do Dia e as deliberações exigem presença de maioria absoluta.",
+        lawTitle: "Art. 148, § 1º c/c Art. 159",
+        lawArticle: "Quórum de maioria absoluta para a Ordem do Dia e deliberações.",
+        comments: []
+      },
+      {
+        id: 121,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "A pauta da Ordem do Dia deve ser regularmente publicada com antecedência mínima de 96 (noventa e seis) horas do início das sessões.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Redação dada pela Resolução nº 407/2014.",
+        lawTitle: "Art. 149 (Resolução nº 407/2014)",
+        lawArticle: "Antecedência mínima de 96 horas para publicação da pauta da Ordem do Dia.",
+        comments: []
+      },
+      {
+        id: 122,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "O tempo concedido a cada vereador no Grande Expediente (Resolução nº 419/2016) para tratar de assuntos de interesse público é de 6 (seis) minutos, sendo as inscrições limitadas a no máximo 10 (dez) vereadores.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Inscrição via sistema eletrônico limitada a 10 oradores por sessão.",
+        lawTitle: "Art. 147 e § 2º (Resolução nº 419/2016)",
+        lawArticle: "Limite de 10 inscrições no Grande Expediente.",
+        comments: []
+      },
+      {
+        id: 123,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "É permitida a cessão de tempo de uso da palavra no expediente de um vereador para outro vereador presente à sessão.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. 'Não será permitida a cessão de tempo de um Vereador para outro.'",
+        lawTitle: "Art. 174, parágrafo único (Resolução nº 379/2013)",
+        lawArticle: "Proibição de cessão de tempo de palavra entre vereadores.",
+        comments: []
+      },
+      {
+        id: 124,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "O tempo máximo regimental para a concessão de aparte por orador (Resolução nº 379/2013) é de 01 (um) minuto.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. O aparte não pode exceder a 1 minuto sob pena de cassação da palavra.",
+        lawTitle: "Art. 173, inciso I e Art. 174, inciso VII (Resolução nº 379/2013)",
+        lawArticle: "Prazo máximo de 1 minuto para aparte.",
+        comments: []
+      },
+      {
+        id: 125,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "É permitido apartear o vereador que estiver no exercício da Presidência, bem como o orador que fala 'pela ordem' ou em explicação pessoal.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. Veda expressamente aparte ao Presidente, na questão de ordem, explicação pessoal ou encaminhamento de voto.",
+        lawTitle: "Art. 173, inciso III e Parágrafo Único",
+        lawArticle: "Hipóteses em que não se admite aparte.",
+        comments: []
+      },
+      {
+        id: 126,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "O tempo destinado ao vereador para proferir Explicação Pessoal ao final da sessão ordinária é de 5 (cinco) minutos.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Fixa em 5 minutos o prazo para explicação pessoal.",
+        lawTitle: "Art. 174, inciso II",
+        lawArticle: "Prazo de 5 minutos para explicação pessoal.",
+        comments: []
+      },
+      {
+        id: 127,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "Na Explicação Pessoal, o orador pode sofrer apartes de colegas parlamentares, desde que autorizado previamente pelo Presidente.",
+        options: ["Certo", "Errado"],
+        correctIndex: 1,
+        explanation: "Gabarito: Errado. 'Não poderá o orador desviar-se da finalidade da explicação pessoal, nem ser aparteado.'",
+        lawTitle: "Art. 153, Parágrafo Único",
+        lawArticle: "Vedação de apartes durante a explicação pessoal.",
+        comments: []
+      },
+      {
+        id: 128,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "Na organização da pauta da Ordem do Dia, os vetos do Poder Executivo ocupam a prioridade número 1 (inciso I).",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Vetos encabeçam a ordem de preferência regimental da pauta.",
+        lawTitle: "Art. 150, inciso I",
+        lawArticle: "Preferência regimental dos vetos na organização da Ordem do Dia.",
+        comments: []
+      },
+      {
+        id: 129,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "A pauta e o resumo dos trabalhos das sessões da Câmara Municipal devem ser publicados na imprensa oficial ou local para garantir o princípio da publicidade.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Regra de publicidade dos atos e sessões legislativas.",
+        lawTitle: "Art. 132, § 1º",
+        lawArticle: "Publicidade da pauta e do resumo dos trabalhos das sessões.",
+        comments: []
+      },
+      {
+        id: 130,
+        category: "MÓDULO VIII: DAS SESSÕES PLENÁRIAS E DISCIPLINA DOS DEBATES (Arts. 132 a 174)",
+        text: "Nenhum cidadão presente na assistência do Plenário poderá usar da palavra por período maior do que 10 (dez) minutos.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Teto de 10 minutos para uso da tribuna por cidadãos inscritos.",
+        lawTitle: "Art. 193",
+        lawArticle: "Limite de 10 minutos para manifestação de cidadão na tribuna.",
+        comments: []
+      },
+      {
+        id: 131,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "Conforme a Resolução nº 474/2021, a manifestação de abstenção por parte do vereador presente computa-se para efeito de quórum de presença, mas o voto de abstenção não se soma aos votos contrários nem aos favoráveis.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Disciplina o cômputo e neutralidade das abstenções nas votações de maioria simples.",
+        lawTitle: "Art. 175, § 1º (Resolução nº 474/2021)",
+        lawArticle: "Efeitos da abstenção quanto ao quórum de presença e à contagem de votos.",
+        comments: []
+      },
+      {
+        id: 132,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "De acordo com a Resolução nº 423/2016, as votações na Câmara Municipal referentes a veto, eleição da Mesa e perda de mandato serão realizadas de forma pública e nominal.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Os dispositivos de voto secreto nesses casos foram revogados pela Resolução nº 423/2016.",
+        lawTitle: "Art. 177, Parágrafo Único (Resolução nº 423/2016)",
+        lawArticle: "Votação pública e nominal em vetos, eleição da Mesa e perda de mandato.",
+        comments: []
+      },
+      {
+        id: 133,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "O parecer prévio emitido pelo Tribunal de Contas do Estado sobre as contas anuais do Município somente deixará de prevalecer por decisão da Câmara aprovada pelo quórum qualificado de 2/3 (dois terços) de seus membros.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Regra de quórum qualificado constitucional e regimental para rejeição do parecer prévio do TCE.",
+        lawTitle: "Art. 206, § 3º",
+        lawArticle: "Quórum de 2/3 para deixar de prevalecer o parecer prévio do Tribunal de Contas.",
+        comments: []
+      },
+      {
+        id: 134,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "O projeto de Decreto Legislativo referente ao julgamento das contas do Município será submetido a uma única discussão e votação, vedada a apresentação de emendas ao projeto.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Julgamento em discussão única, sem admissão de emendas ao decreto legislativo.",
+        lawTitle: "Art. 205, caput e Parágrafo Único",
+        lawArticle: "Discussão única e vedação de emendas ao projeto de decreto legislativo sobre contas.",
+        comments: []
+      },
+      {
+        id: 135,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "Cada vereador poderá dar tramitação, no máximo, a 4 (quatro) proposições de concessão de honrarias (Cidadão Honorário, Benemérito, etc.) por Legislatura para cada uma das espécies.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Redação dada pela Resolução nº 401/2014.",
+        lawTitle: "Art. 219, inciso I (Resolução nº 401/2014)",
+        lawArticle: "Limite de 4 proposições de concessão de honrarias por vereador por legislatura para cada espécie.",
+        comments: []
+      },
+      {
+        id: 136,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "A aprovação de projeto de lei que concede Título de Cidadão Honorário ou Benemérito exige o quórum qualificado de 2/3 (dois terços) dos votos da Câmara.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Quórum de 2/3 exigido para concessão de honrarias.",
+        lawTitle: "Art. 220, caput",
+        lawArticle: "Quórum de 2/3 para aprovação de concessão de honrarias.",
+        comments: []
+      },
+      {
+        id: 137,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "Nas sessões em que devam ser apreciadas as contas do Município, o expediente reduz-se a 30 minutos e a Ordem do Dia destina-se exclusivamente a essa matéria.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Concentração da pauta para o julgamento das contas anuais.",
+        lawTitle: "Art. 207",
+        lawArticle: "Redução do expediente a 30 minutos e destinação exclusiva da Ordem do Dia ao julgamento das contas.",
+        comments: []
+      },
+      {
+        id: 138,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "Os Secretários Municipais convocados pela Câmara para prestar esclarecimentos em Plenário serão ouvidos em sessão, devendo o requerimento de convocação ser aprovado por deliberação do Plenário.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. A convocação depende de aprovação do Plenário.",
+        lawTitle: "Art. 211 c/c Art. 212",
+        lawArticle: "Convocação de Secretários Municipais mediante deliberação do Plenário.",
+        comments: []
+      },
+      {
+        id: 139,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "O Secretário Municipal ouvido em Plenário decorrente de convocação oficial não poderá ser aparteado durante a sua exposição oral.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Garantia de fala ininterrupta ao Secretário ou assessor convocado.",
+        lawTitle: "Art. 214, § 2º",
+        lawArticle: "Vedação de apartes durante a exposição de Secretário Municipal convocado.",
+        comments: []
+      },
+      {
+        id: 140,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "A destituição de membro da Mesa Executiva por representação acolhida pelo Plenário depende de voto favorável de 2/3 (dois terços) dos vereadores da Câmara.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Quórum qualificado de 2/3 para a perda do cargo na Mesa em processo destituitório.",
+        lawTitle: "Art. 218, § 6º",
+        lawArticle: "Quórum de 2/3 para destituição de membro da Mesa Executiva.",
+        comments: []
+      },
+      {
+        id: 141,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "No primeiro turno de discussão de projeto de concessão de honraria, é obrigatório o uso da palavra pelo autor da proposição para justificar o mérito da homenagem.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Exigência regimental de sustentação oral pelo autor da honraria.",
+        lawTitle: "Art. 219, inciso III",
+        lawArticle: "Uso obrigatório da palavra pelo autor na primeira discussão de projeto de honraria.",
+        comments: []
+      },
+      {
+        id: 142,
+        category: "MÓDULO IX: DAS DELIBERAÇÕES E PROCESSOS LEGISLATIVOS ESPECIAIS (Arts. 175 a 221)",
+        text: "Na primeira discussão de projeto de codificação (Código de Obras, Código de Posturas, etc.), a matéria será debatida por capítulos, salvo requerimento de destaque aprovado pelo Plenário.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Procedimento especial de debate por capítulos para codificações.",
+        lawTitle: "Art. 162, § 2º",
+        lawArticle: "Discussão por capítulos de projetos de codificação, ressalvado destaque.",
+        comments: []
+      },
+      {
+        id: 143,
+        category: "MÓDULO X: DA ORDEM REGIMENTAL E CÓDIGO DE ÉTICA PARLAMENTAR (Arts. 222 a 244 + Res. 411/2015)",
+        text: "Questão de Ordem é toda dúvida levantada em Plenário quanto à interpretação e à aplicação do Regimento Interno, devendo ser formulada com indicação precisa das disposições a elucidar.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Definição e requisito de admissibilidade da questão de ordem.",
+        lawTitle: "Art. 224 e Parágrafo Único",
+        lawArticle: "Conceito e requisitos da Questão de Ordem.",
+        comments: []
+      },
+      {
+        id: 144,
+        category: "MÓDULO X: DA ORDEM REGIMENTAL E CÓDIGO DE ÉTICA PARLAMENTAR (Arts. 222 a 244 + Res. 411/2015)",
+        text: "A deliberação 'Pela Ordem' consiste no reclame à observância de norma expressa contida no Regimento Interno.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. 'Pela ordem' é o reclame direto para cumprimento de regra regimental expressa.",
+        lawTitle: "Art. 226",
+        lawArticle: "Reclamação 'Pela Ordem' para observância de norma regimental expressa.",
+        comments: []
+      },
+      {
+        id: 145,
+        category: "MÓDULO X: DA ORDEM REGIMENTAL E CÓDIGO DE ÉTICA PARLAMENTAR (Arts. 222 a 244 + Res. 411/2015)",
+        text: "O Regimento Interno da Câmara Municipal de Paranaguá somente poderá ser alterado ou reformado pelo voto da maioria absoluta dos vereadores.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Quórum de maioria absoluta exigido para emendas regimentais.",
+        lawTitle: "Art. 230, caput",
+        lawArticle: "Quórum de maioria absoluta para alteração ou reforma do Regimento Interno.",
+        comments: []
+      },
+      {
+        id: 146,
+        category: "MÓDULO X: DA ORDEM REGIMENTAL E CÓDIGO DE ÉTICA PARLAMENTAR (Arts. 222 a 244 + Res. 411/2015)",
+        text: "Conforme a Resolução nº 411/2015 (com alterações da Resolução nº 415/2015), as penalidades disciplinares aplicáveis por infração ao Código de Ética e Decoro Parlamentar são advertência verbal, advertência por escrito, repreensão, suspensão temporária do mandato e perda do mandato.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Elenca o rol de 5 penalidades graduadas do Código de Ética e Decoro Parlamentar.",
+        lawTitle: "Código de Ética (Resolução nº 411/2015), Art. 8º (Resolução nº 415/2015)",
+        lawArticle: "Penalidades disciplinares por infração ao Código de Ética e Decoro Parlamentar.",
+        comments: []
+      },
+      {
+        id: 147,
+        category: "MÓDULO X: DA ORDEM REGIMENTAL E CÓDIGO DE ÉTICA PARLAMENTAR (Arts. 222 a 244 + Res. 411/2015)",
+        text: "A suspensão temporária do mandato do vereador por penalidade ética não poderá ser inferior a 30 (trinta) dias nem exceder a 90 (noventa) dias, implicando perda do subsídio no período.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Limites de 30 a 90 dias e suspensão de subsídios no período.",
+        lawTitle: "Código de Ética (Resolução nº 411/2015), Art. 10 e Art. 12, Parágrafo Único",
+        lawArticle: "Duração da suspensão temporária de mandato (30 a 90 dias) e efeitos remuneratórios.",
+        comments: []
+      },
+      {
+        id: 148,
+        category: "MÓDULO X: DA ORDEM REGIMENTAL E CÓDIGO DE ÉTICA PARLAMENTAR (Arts. 222 a 244 + Res. 411/2015)",
+        text: "É vedado ao vereador portar arma no recinto do Plenário da Câmara Municipal.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Vedação expressa no Código de Ética e Decoro Parlamentar.",
+        lawTitle: "Código de Ética (Resolução nº 411/2015), Art. 7º, IV (Resolução nº 415/2015)",
+        lawArticle: "Proibição de porte de arma no recinto do Plenário.",
+        comments: []
+      },
+      {
+        id: 149,
+        category: "MÓDULO X: DA ORDEM REGIMENTAL E CÓDIGO DE ÉTICA PARLAMENTAR (Arts. 222 a 244 + Res. 411/2015)",
+        text: "Ao fim de cada ano legislativo, a Secretaria da Câmara, sob orientação da Comissão de Justiça, publicará separata com deliberações regimentais e eliminação dos dispositivos revogados.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. Dever de atualização periódica e expurgo de dispositivos revogados.",
+        lawTitle: "Art. 229",
+        lawArticle: "Publicação anual de separata com atualização regimental e exclusão de dispositivos revogados.",
+        comments: []
+      },
+      {
+        id: 150,
+        category: "MÓDULO X: DA ORDEM REGIMENTAL E CÓDIGO DE ÉTICA PARLAMENTAR (Arts. 222 a 244 + Res. 411/2015)",
+        text: "Os prazos regimentalmente previstos são contínuos e irrevogáveis, contando-se o dia do começo e o do término, suspendendo-se apenas durante o período de recesso parlamentar.",
+        options: ["Certo", "Errado"],
+        correctIndex: 0,
+        explanation: "Gabarito: Certo. 'Os prazos previstos neste regimento, são contínuos e irrevogáveis (...) e somente se suspendendo por motivo de recesso.'",
+        lawTitle: "Art. 241",
+        lawArticle: "Contagem contínua dos prazos regimentais e suspensão apenas durante o recesso.",
+        comments: []
+      }
+    ];
+
+    let notebooks = JSON.parse(localStorage.getItem('sqlsistemas_notebooks_paranagua_v1')) || [
+      {
+        id: NOTEBOOK_ID,
+        title: NOTEBOOK_TITLE,
+        createdAt: "2026-12-12",
+        questions: defaultQuestions
+      }
+    ];
+
+    let globalComments = JSON.parse(localStorage.getItem('sqlsistemas_global_comments_paranagua_v1')) || {};
+    let userAnswers = JSON.parse(localStorage.getItem('sqlsistemas_answers_paranagua_v1')) || {};
+    let lawRequests = JSON.parse(localStorage.getItem('sqlsistemas_law_requests')) || [];
+
+    let selectedNotebookId = "ALL";
+    let searchQuery = "";
+    let currentIndex = 0;
+    let selectedOptionIndex = null;
+
+    function getActiveQuestions() {
+      const nb = notebooks.find(n => n.id === NOTEBOOK_ID) || notebooks[0];
+      return nb ? nb.questions : [];
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById('comments-sync-badge');
+      if (!badge) return;
+      if (supabaseClient) {
+        badge.textContent = "☁️ Conectado ao Supabase";
+        badge.classList.add("online");
+      } else {
+        badge.textContent = "💾 Modo Local";
+        badge.classList.remove("online");
+      }
+    }
+
+    function getFilteredQuestions() {
+      if (!currentUser) return [];
+      let list = getActiveQuestions().map(q => ({
+        ...q,
+        notebookId: NOTEBOOK_ID,
+        notebookTitle: NOTEBOOK_TITLE
+      }));
+
+      if (searchQuery.trim() !== "") {
+        const term = searchQuery.toLowerCase().trim();
+        list = list.filter(q =>
+          q.category.toLowerCase().includes(term) ||
+          q.text.toLowerCase().includes(term) ||
+          q.lawTitle.toLowerCase().includes(term) ||
+          q.lawArticle.toLowerCase().includes(term) ||
+          q.explanation.toLowerCase().includes(term)
+        );
+      }
+      return list;
+    }
+
+    function handleLawSearch() {
+      if (!currentUser) {
+        openLoginModal('user');
+        return;
+      }
+
+      const input = document.getElementById('law-search-input');
+      searchQuery = input.value;
+      const feedbackArea = document.getElementById('search-feedback-area');
+      const term = searchQuery.trim();
+
+      if (!term) {
+        feedbackArea.style.display = 'none';
+        currentIndex = 0;
+        renderNotebooksPills();
+        renderQuestion();
+        return;
+      }
+
+      const filteredQuestions = getFilteredQuestions();
+      feedbackArea.style.display = 'block';
+
+      if (filteredQuestions.length > 0) {
+        feedbackArea.innerHTML = `
+          <div style="background: var(--blue-bg); border: 1px solid #bfdbfe; border-left: 5px solid var(--secondary); padding: 0.85rem 1rem; border-radius: 10px; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div>
+              ✅ Encontradas <strong>${filteredQuestions.length}</strong> questão(ões) para "<strong>${escapeHTML(term)}</strong>".
+            </div>
+            <button class="btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="clearSearch()">Limpar Pesquisa</button>
+          </div>
+        `;
+        currentIndex = 0;
+        renderQuestion();
+      } else {
+        feedbackArea.innerHTML = `
+          <div class="not-found-box">
+            <div class="not-found-text">
+              <strong>⚠️ Nenhuma questão encontrada para "${escapeHTML(term)}" neste caderno.</strong>
+              <span>Você pode solicitar a inclusão de nova legislação ao administrador.</span>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn-primary" style="padding: 0.55rem 1rem; font-size: 0.85rem;" onclick="openRequestModal('${escapeHTML(term)}')">📩 Solicitar Lei</button>
+              <button class="btn-secondary" style="padding: 0.55rem 0.85rem; font-size: 0.85rem;" onclick="clearSearch()">Voltar</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById('law-search-input').value = '';
+      searchQuery = '';
+      document.getElementById('search-feedback-area').style.display = 'none';
+      currentIndex = 0;
+      renderQuestion();
+    }
+
+    function openRequestModal(prefillLaw = '') {
+      if (!currentUser) {
+        openLoginModal('user');
+        return;
+      }
+      document.getElementById('req-law-name').value = prefillLaw;
+      document.getElementById('req-law-details').value = '';
+      document.getElementById('request-law-modal').classList.add('show');
+    }
+
+    function closeRequestModal() {
+      document.getElementById('request-law-modal').classList.remove('show');
+    }
+
+    function submitLawRequest(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const lawName = document.getElementById('req-law-name').value.trim();
+      const details = document.getElementById('req-law-details').value.trim();
+      if (!lawName) return;
+
+      lawRequests.unshift({
+        id: Date.now(),
+        lawName,
+        details,
+        sender: `${currentUser.name} (${currentUser.email})`,
+        date: new Date().toLocaleDateString('pt-BR')
+      });
+
+      localStorage.setItem('sqlsistemas_law_requests', JSON.stringify(lawRequests));
+      closeRequestModal();
+      renderAdminRequests();
+
+      document.getElementById('search-feedback-area').innerHTML = `
+        <div style="background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); padding: 0.9rem 1.1rem; border-radius: 10px; font-size: 0.9rem; font-weight: 600;">
+          ✅ Solicitação enviada para "${escapeHTML(lawName)}".
+        </div>
+      `;
+    }
+
+    function renderNotebooksPills() {
+      const container = document.getElementById('notebooks-pills-area');
+      const totalEl = document.getElementById('total-questions-count');
+      const allQs = getActiveQuestions();
+      if (totalEl) totalEl.textContent = allQs.length;
+      if (!currentUser || !container) return;
+
+      container.innerHTML = `
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">Caderno único:</span>
+        <button class="notebook-pill active" onclick="selectNotebook('ALL')">⚖️ ${escapeHTML(NOTEBOOK_TITLE)} (${allQs.length})</button>
+      `;
+    }
+
+    function selectNotebook() {
+      if (!currentUser) {
+        openLoginModal('user');
+        return;
+      }
+      selectedNotebookId = "ALL";
+      clearSearch();
+    }
+
+    function resetCurrentNotebook() {
+      if (!currentUser) return;
+      const filtered = getFilteredQuestions();
+      if (filtered.length === 0) return;
+
+      if (!confirm("Deseja zerar suas respostas deste caderno para refazer desde o início?")) {
+        return;
+      }
+
+      filtered.forEach(q => {
+        delete userAnswers[q.id];
+      });
+
+      localStorage.setItem('sqlsistemas_answers_paranagua_v1', JSON.stringify(userAnswers));
+      currentIndex = 0;
+      renderQuestion();
+    }
+
+    function updateAuthUI() {
+      const headerArea = document.getElementById('auth-header-area');
+      const bannerArea = document.getElementById('auth-banner-area');
+      const adminPanel = document.getElementById('admin-panel');
+      const lockedNotice = document.getElementById('locked-questions-notice');
+      const workspace = document.getElementById('authenticated-workspace');
+
+      if (!currentUser) {
+        headerArea.innerHTML = `
+          <button class="header-btn" onclick="openLoginModal('user')">👤 Entrar / Cadastrar</button>
+          <button class="header-btn admin-quick-btn" onclick="openLoginModal('admin')">🛡️ Área do Administrador</button>
+        `;
+        bannerArea.innerHTML = `
+          <div>
+            <strong>Acesso restrito:</strong> Faça login ou cadastre-se para visualizar e resolver as questões.
+          </div>
+          <div class="auth-banner-actions">
+            <button class="btn-primary" style="padding: 0.42rem 0.9rem; font-size: 0.82rem;" onclick="openLoginModal('user')">🔑 Login / Cadastro</button>
+            <button class="btn-secondary" style="padding: 0.42rem 0.9rem; font-size: 0.82rem;" onclick="openLoginModal('admin')">🛡️ Login Admin</button>
+          </div>
+        `;
+        if (lockedNotice) lockedNotice.style.display = 'block';
+        if (workspace) workspace.style.display = 'none';
+        if (adminPanel) adminPanel.style.display = 'none';
+      } else {
+        if (lockedNotice) lockedNotice.style.display = 'none';
+        if (workspace) workspace.style.display = 'block';
+
+        if (currentUser.role === 'admin') {
+          headerArea.innerHTML = `
+            <div class="user-badge">🛡️ Admin: ${escapeHTML(currentUser.name)}</div>
+            <button class="header-btn admin-quick-btn" onclick="logout()">Sair</button>
+          `;
+          bannerArea.innerHTML = `
+            <div>
+              ✅ <strong>Conectado como Administrador (${escapeHTML(currentUser.email)}):</strong> Painel de inserção de questões liberado.
+            </div>
+            <div class="auth-banner-actions">
+              <button class="btn-outline-danger" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;" onclick="logout()">Encerrar Sessão</button>
+            </div>
+          `;
+          if (adminPanel) adminPanel.style.display = 'block';
+          renderAdminRequests();
+        } else {
+          headerArea.innerHTML = `
+            <div class="user-badge">👤 ${escapeHTML(currentUser.name)}</div>
+            <button class="header-btn" onclick="logout()">Sair</button>
+          `;
+          bannerArea.innerHTML = `
+            <div>
+              ✅ <strong>Bem-vindo(a), ${escapeHTML(currentUser.name)}!</strong> Caderno Certo ou Errado habilitado.
+            </div>
+            <div class="auth-banner-actions">
+              <button class="btn-outline-danger" style="padding: 0.35rem 0.8rem; font-size: 0.8rem;" onclick="logout()">Sair da Conta</button>
+            </div>
+          `;
+          if (adminPanel) adminPanel.style.display = 'none';
+        }
+        renderNotebooksPills();
+      }
+
+      renderCommentInputArea();
+      renderQuestion();
+    }
+
+    function renderAdminRequests() {
+      const box = document.getElementById('admin-requests-box');
+      const list = document.getElementById('admin-requests-list');
+      if (!currentUser || currentUser.role !== 'admin' || !lawRequests.length) {
+        if (box) box.style.display = 'none';
+        return;
+      }
+
+      box.style.display = 'block';
+      list.innerHTML = lawRequests.map(req => `
+        <div class="request-item">
+          <div>
+            <strong>${escapeHTML(req.lawName)}</strong> — <span style="color: var(--text-muted);">enviado por ${escapeHTML(req.sender)} em ${req.date}</span>
+            ${req.details ? `<div style="font-size: 0.8rem; color: #475569; margin-top: 2px;">"${escapeHTML(req.details)}"</div>` : ''}
+          </div>
+          <button class="btn-outline-danger" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="dismissRequest(${req.id})">Concluir</button>
+        </div>
+      `).join('');
+    }
+
+    function dismissRequest(id) {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      lawRequests = lawRequests.filter(r => r.id !== id);
+      localStorage.setItem('sqlsistemas_law_requests', JSON.stringify(lawRequests));
+      renderAdminRequests();
+    }
+
+    function openLoginModal(tab = 'user') {
+      switchLoginTab(tab);
+      document.getElementById('login-modal').classList.add('show');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.remove('show');
+    }
+
+    function switchLoginTab(tab) {
+      document.getElementById('tab-user').classList.toggle('active', tab === 'user');
+      document.getElementById('tab-admin').classList.toggle('active', tab === 'admin');
+      document.getElementById('form-user-login').style.display = tab === 'user' ? 'block' : 'none';
+      document.getElementById('form-admin-login').style.display = tab === 'admin' ? 'block' : 'none';
+    }
+
+    function handleUserLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('user-name').value.trim();
+      const email = document.getElementById('user-email').value.trim();
+      if (!name || !email) return;
+
+      currentUser = { name, email, role: 'user' };
+      localStorage.setItem('sqlsistemas_session', JSON.stringify(currentUser));
+      closeLoginModal();
+      updateAuthUI();
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value.trim();
+      const pass = document.getElementById('admin-pass').value;
+
+      if (email === ADMIN_EMAIL && pass === ADMIN_PASSWORD) {
+        currentUser = { name: 'Administrador', email, role: 'admin' };
+        localStorage.setItem('sqlsistemas_session', JSON.stringify(currentUser));
+        closeLoginModal();
+        updateAuthUI();
+      } else {
+        alert("Credenciais de Administrador inválidas!");
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('sqlsistemas_session');
+      updateAuthUI();
+    }
+
+    function stripMarkdownNoise(str) {
+      return str.replace(/\*\*/g, '').replace(/__/g, '').trim();
+    }
+
+    function parseBulkQuestionsText(rawText) {
+      const normalized = rawText.replace(/
+/g, '
+').trim();
+      if (!normalized) return [];
+
+      const blocks = normalized
+        .split(/(?=^(?:#{1,6}\s*)?(?:\*\*)?(?:(?:Quest[ãa]o|Item)\s*\d+|\d+\s*[\.\)\-])(?:\*\*)?\s*[:\-]?\s*)/im)
+        .map(b => b.trim())
+        .filter(Boolean);
+
+      const parsedQuestions = [];
+
+      blocks.forEach((block, idx) => {
+        const lines = block.split('
+');
+        let statementLines = [];
+        let gabaritoRaw = "";
+        let explanationLines = [];
+        let lawTitle = NOTEBOOK_TITLE;
+        let lawArticleLines = [];
+
+        for (let rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          const clean = stripMarkdownNoise(line);
+
+          if (statementLines.length === 0 && /^(?:#{1,6}\s*)?(?:(?:Quest[ãa]o|Item)\s*\d+|\d+\s*[\.\)\-])\s*[:\-]?\s*$/i.test(clean)) {
+            continue;
+          }
+
+          const gabMatch = clean.match(/^(?:[-*•]\s*)?(?:Gabarito|Resposta(?:\s+Correta)?)\s*[:\-]\s*(Certo|Errado|[CcEe])/i);
+          if (gabMatch) {
+            gabaritoRaw = gabMatch[1].trim().toUpperCase();
+            continue;
+          }
+
+          const expMatch = clean.match(/^(?:[-*•]\s*)?(?:Coment[áa]rio|Explica[çc][ãa]o|Justificativa|Fundamenta[çc][ãa]o)\s*[:\-]\s*(.*)$/i);
+          if (expMatch) {
+            if (expMatch[1].trim()) explanationLines.push(expMatch[1].trim());
+            continue;
+          }
+
+          const lawMatch = clean.match(/^(?:[-*•]\s*)?(?:Base\s+Legal|Dispositivo\s+Legal|Artigo|Lei)\s*[:\-]\s*(.*)$/i);
+          if (lawMatch) {
+            if (lawMatch[1].trim()) {
+              lawTitle = lawMatch[1].trim();
+              lawArticleLines.push(lawMatch[1].trim());
+            }
+            continue;
+          }
+
+          if (/^(?:[-*•]\s*)?\(\s*\)\s*(Certo|Errado)$/i.test(clean)) {
+            continue;
+          }
+
+          if (statementLines.length === 0) {
+            const inlineMatch = clean.match(/^(?:#{1,6}\s*)?(?:(?:Quest[ãa]o|Item)\s*\d+|\d+\s*[\.\)\-])\s*[:\-]?\s*(.+)$/i);
+            if (inlineMatch) {
+              statementLines.push(inlineMatch[1].trim());
+              continue;
+            }
+          }
+
+          if (!gabaritoRaw) {
+            statementLines.push(clean);
+          } else {
+            explanationLines.push(clean);
+          }
+        }
+
+        const finalText = formatLegalStructure(statementLines.join('
+').trim());
+        if (!finalText) return;
+
+        const correctIndex = (gabaritoRaw === "E" || gabaritoRaw === "ERRADO") ? 1 : 0;
+        const gabLabel = correctIndex === 0 ? "Certo" : "Errado";
+        const finalExplanation = explanationLines.join('
+').trim() || `Gabarito: ${gabLabel}.`;
+        const finalLawArticle = formatLegalStructure(lawArticleLines.join('
+').trim()) || NOTEBOOK_TITLE;
+
+        parsedQuestions.push({
+          id: Date.now() + idx + Math.floor(Math.random() * 100000),
+          category: NOTEBOOK_TITLE,
+          text: finalText,
+          options: ["Certo", "Errado"],
+          correctIndex,
+          explanation: finalExplanation,
+          lawTitle,
+          lawArticle: finalLawArticle,
+          comments: []
+        });
+      });
+
+      return parsedQuestions;
+    }
+
+    function importTextQuestions() {
+      if (!currentUser || currentUser.role !== 'admin') {
+        alert("Acesso restrito ao administrador.");
+        return;
+      }
+
+      const textarea = document.getElementById('bulk-questions-textarea');
+      const statusEl = document.getElementById('admin-status');
+      const rawText = textarea.value.trim();
+
+      if (!rawText) {
+        alert("Cole os itens antes de salvar.");
+        textarea.focus();
+        return;
+      }
+
+      const newQs = parseBulkQuestionsText(rawText);
+      if (newQs.length === 0) {
+        statusEl.style.color = "var(--error-text)";
+        statusEl.textContent = "❌ Nenhum item válido identificado.";
+        return;
+      }
+
+      const nb = notebooks.find(n => n.id === NOTEBOOK_ID) || notebooks[0];
+      nb.questions = nb.questions.concat(newQs);
+      saveNotebooks();
+      renderNotebooksPills();
+      renderQuestion();
+
+      statusEl.style.color = "var(--success-text)";
+      statusEl.textContent = `✅ ${newQs.length} questão(ões) adicionada(s) ao caderno.`;
+      textarea.value = "";
+    }
+
+    function renderQuestion() {
+      if (!currentUser) {
+        document.getElementById('q-text').textContent = "";
+        document.getElementById('q-options').innerHTML = "";
+        document.getElementById('btn-answer').style.display = "none";
+        document.getElementById('feedback-box').classList.remove('show');
+        document.getElementById('btn-prev').disabled = true;
+        document.getElementById('btn-next').disabled = true;
+        return;
+      }
+
+      const list = getFilteredQuestions();
+
+      if (list.length === 0) {
+        document.getElementById('q-category').textContent = "Sem questões";
+        document.getElementById('q-counter').textContent = "0 de 0";
+        document.getElementById('q-text').textContent = "Nenhuma questão encontrada para este filtro.";
+        document.getElementById('q-options').innerHTML = "";
+        document.getElementById('btn-answer').style.display = "none";
+        document.getElementById('feedback-box').classList.remove('show');
+        document.getElementById('btn-prev').disabled = true;
+        document.getElementById('btn-next').disabled = true;
+        return;
+      }
+
+      if (currentIndex >= list.length) currentIndex = 0;
+      const q = list[currentIndex];
+
+      const answeredCount = list.filter(item => userAnswers[item.id] !== undefined).length;
+      document.getElementById('active-notebook-label').textContent = `📖 ${NOTEBOOK_TITLE}`;
+      document.getElementById('notebook-progress-label').textContent = `✅ Respondidas: ${answeredCount}/${list.length}`;
+      document.getElementById('q-category').textContent = q.category;
+      document.getElementById('q-counter').textContent = `Questão ${currentIndex + 1} de ${list.length}`;
+      document.getElementById('q-text').textContent = formatLegalStructure(q.text);
+
+      const savedAnswer = userAnswers[q.id];
+      const alreadyAnswered = savedAnswer !== undefined;
+      selectedOptionIndex = alreadyAnswered ? savedAnswer : null;
+
+      const optionsContainer = document.getElementById('q-options');
+      optionsContainer.innerHTML = '';
+      const letters = ['C', 'E'];
+
+      ["Certo", "Errado"].forEach((optText, idx) => {
+        const div = document.createElement('div');
+        div.className = 'option-item';
+        if (alreadyAnswered) {
+          if (idx === q.correctIndex) div.classList.add('correct');
+          else if (idx === savedAnswer) div.classList.add('incorrect');
+        }
+        div.onclick = () => selectOption(idx);
+        div.innerHTML = `
+          <div class="option-letter">${letters[idx]}</div>
+          <div>${escapeHTML(optText)}</div>
+        `;
+        optionsContainer.appendChild(div);
+      });
+
+      if (alreadyAnswered) {
+        showFeedbackUI(q, savedAnswer);
+      } else {
+        document.getElementById('feedback-box').classList.remove('show');
+        document.getElementById('btn-answer').style.display = 'inline-block';
+      }
+
+      document.getElementById('btn-prev').disabled = currentIndex === 0;
+      document.getElementById('btn-next').disabled = currentIndex === list.length - 1;
+
+      loadCommentsForQuestion(q);
+    }
+
+    function selectOption(index) {
+      if (!currentUser) return;
+      const list = getFilteredQuestions();
+      const q = list[currentIndex];
+      if (!q || userAnswers[q.id] !== undefined) return;
+
+      selectedOptionIndex = index;
+      const items = document.querySelectorAll('.option-item');
+      items.forEach((item, idx) => {
+        item.classList.toggle('selected', idx === index);
+      });
+    }
+
+    function checkAnswer() {
+      if (!currentUser) {
+        openLoginModal('user');
+        return;
+      }
+      if (selectedOptionIndex === null) {
+        alert("Selecione Certo ou Errado antes de responder.");
+        return;
+      }
+
+      const list = getFilteredQuestions();
+      const q = list[currentIndex];
+      userAnswers[q.id] = selectedOptionIndex;
+      localStorage.setItem('sqlsistemas_answers_paranagua_v1', JSON.stringify(userAnswers));
+
+      const items = document.querySelectorAll('.option-item');
+      items.forEach((item, idx) => {
+        item.classList.remove('selected');
+        if (idx === q.correctIndex) {
+          item.classList.add('correct');
+        } else if (idx === selectedOptionIndex) {
+          item.classList.add('incorrect');
+        }
+      });
+
+      showFeedbackUI(q, selectedOptionIndex);
+
+      const answeredCount = list.filter(item => userAnswers[item.id] !== undefined).length;
+      document.getElementById('notebook-progress-label').textContent = `✅ Respondidas: ${answeredCount}/${list.length}`;
+    }
+
+    function showFeedbackUI(q, chosenIndex) {
+      const feedbackBox = document.getElementById('feedback-box');
+      const statusEl = document.getElementById('feedback-status');
+
+      if (chosenIndex === q.correctIndex) {
+        statusEl.textContent = "✅ Gabarito Correto! Excelente análise regimental.";
+        statusEl.style.color = "var(--success-text)";
+      } else {
+        statusEl.textContent = "❌ Gabarito Incorreto. Confira a análise e o dispositivo regimental:";
+        statusEl.style.color = "var(--error-text)";
+      }
+
+      document.getElementById('feedback-explanation').textContent = q.explanation;
+      document.getElementById('law-title').textContent = `📜 ${q.lawTitle}`;
+      document.getElementById('law-article').textContent = formatLegalStructure(q.lawArticle);
+
+      feedbackBox.classList.add('show');
+      document.getElementById('btn-answer').style.display = 'none';
+    }
+
+    function prevQuestion() {
+      if (!currentUser) return;
+      if (currentIndex > 0) {
+        animateTransition('right');
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (!currentUser) return;
+      const list = getFilteredQuestions();
+      if (currentIndex < list.length - 1) {
+        animateTransition('left');
+        currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    function animateTransition(direction) {
+      const card = document.getElementById('question-container');
+      card.style.opacity = '0.4';
+      card.style.transform = direction === 'left' ? 'translateX(-18px)' : 'translateX(18px)';
+      setTimeout(() => {
+        card.style.opacity = '1';
+        card.style.transform = 'translateX(0)';
+      }, 160);
+    }
+
+    let touchStartX = 0;
+    let touchEndX = 0;
+    const swipeArea = document.getElementById('swipe-area');
+
+    swipeArea.addEventListener('touchstart', (e) => {
+      if (!currentUser) return;
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    swipeArea.addEventListener('touchend', (e) => {
+      if (!currentUser) return;
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 55) {
+        if (diff > 0) nextQuestion();
+        else prevQuestion();
+      }
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (!currentUser) return;
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowLeft') prevQuestion();
+      if (e.key === 'ArrowRight') nextQuestion();
+    });
+
+    // =========================================================================
+    // COMENTÁRIOS INTEGRADOS COM SUPABASE (+ FALLBACK LOCAL)
+    // =========================================================================
+    function renderCommentInputArea() {
+      const container = document.getElementById('comment-input-area');
+      if (!container) return;
+      if (!currentUser) {
+        container.innerHTML = `
+          <div class="comment-login-prompt">
+            <span>🔒 Faça login para adicionar comentários nesta questão.</span>
+            <button class="btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;" onclick="openLoginModal('user')">Fazer Login</button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <form class="comment-form" onsubmit="addComment(event)">
+            <input type="text" id="comment-input" maxlength="2000" placeholder="Comentando como ${escapeHTML(currentUser.name)}..." required>
+            <button type="submit" id="btn-submit-comment" class="btn-primary">Enviar</button>
+          </form>
+        `;
+      }
+    }
+
+    async function loadCommentsForQuestion(q) {
+      if (!currentUser) return;
+      const listEl = document.getElementById('comment-list');
+      const qKey = String(q.id);
+
+      if (supabaseClient) {
+        listEl.innerHTML = '<p style="font-size: 0.85rem; color: var(--text-muted);">Carregando comentários...</p>';
+        const { data, error } = await supabaseClient
+          .from('comentarios')
+          .select('id, author, role, text, created_at')
+          .eq('question_id', qKey)
+          .order('created_at', { ascending: true });
+
+        if (!error && Array.isArray(data)) {
+          const formatted = data.map(row => ({
+            author: row.author,
+            role: row.role,
+            text: row.text,
+            date: new Date(row.created_at).toLocaleDateString('pt-BR')
+          }));
+          renderCommentsListUI(formatted);
+          return;
+        }
+      }
+
+      const localComments = (globalComments[qKey] && globalComments[qKey].length > 0)
+        ? globalComments[qKey]
+        : (q.comments || []);
+      renderCommentsListUI(localComments);
+    }
+
+    function renderCommentsListUI(comments) {
+      const list = document.getElementById('comment-list');
+      document.getElementById('comment-count').textContent = comments.length;
+      list.innerHTML = '';
+
+      if (comments.length === 0) {
+        list.innerHTML = '<p style="font-size: 0.85rem; color: var(--text-muted);">Nenhum comentário ainda. Seja o primeiro a comentar!</p>';
+        return;
+      }
+
+      comments.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'comment-item';
+        const roleBadge = c.role === 'admin' ? '<span class="role-tag">Admin</span>' : '';
+        const dateTag = c.date ? `<span style="color: var(--text-muted); font-weight: 500; font-size: 0.76rem; margin-left: auto;">${escapeHTML(c.date)}</span>` : '';
+        div.innerHTML = `
+          <div class="comment-author">${escapeHTML(c.author)} ${roleBadge}${dateTag}</div>
+          <div>${escapeHTML(c.text)}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    async function addComment(e) {
+      e.preventDefault();
+      if (!currentUser) {
+        openLoginModal('user');
+        return;
+      }
+
+      const input = document.getElementById('comment-input');
+      const submitBtn = document.getElementById('btn-submit-comment');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const filtered = getFilteredQuestions();
+      const activeQ = filtered[currentIndex];
+      if (!activeQ) return;
+
+      const qKey = String(activeQ.id);
+
+      if (supabaseClient) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Enviando...";
+
+        const { error } = await supabaseClient
+          .from('comentarios')
+          .insert([{
+            question_id: qKey,
+            author: currentUser.name,
+            role: currentUser.role,
+            text: text
+          }]);
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Enviar";
+
+        if (error) {
+          alert("Não foi possível enviar o comentário para o Supabase.");
+          return;
+        }
+
+        input.value = '';
+        await loadCommentsForQuestion(activeQ);
+        return;
+      }
+
+      const nb = notebooks.find(n => n.id === NOTEBOOK_ID) || notebooks[0];
+      const originalQ = nb.questions.find(item => item.id === activeQ.id);
+      const commentObj = {
+        author: currentUser.name,
+        role: currentUser.role,
+        text: text,
+        date: new Date().toLocaleDateString('pt-BR')
+      };
+
+      if (!Array.isArray(globalComments[qKey])) {
+        globalComments[qKey] = Array.isArray(originalQ.comments) ? [...originalQ.comments] : [];
+      }
+      globalComments[qKey].push(commentObj);
+      originalQ.comments = [...globalComments[qKey]];
+
+      localStorage.setItem('sqlsistemas_global_comments_paranagua_v1', JSON.stringify(globalComments));
+      saveNotebooks();
+      input.value = '';
+      loadCommentsForQuestion(activeQ);
+    }
+
+    function saveNotebooks() {
+      localStorage.setItem('sqlsistemas_notebooks_paranagua_v1', JSON.stringify(notebooks));
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    updateSyncBadge();
+    updateAuthUI();
+    renderNotebooksPills();
+    renderQuestion();
+  </script>
+</body>
+</html>
