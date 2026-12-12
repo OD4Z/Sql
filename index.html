@@ -971,12 +971,10 @@
         </div>
         <div class="form-group">
           <label for="admin-pass">Senha de Administrador</label>
-          <input type="password" id="admin-pass" placeholder="Digite: admin123" required>
+          <input type="password" id="admin-pass" placeholder="" required>
         </div>
         <div class="login-hint">
-          <strong>Credenciais padrão:</strong><br>
-          E-mail: <code>admin@sqlsistemas.com.br</code><br>
-          Senha: <code>admin123</code>
+          Acesso restrito ao administrador do sistema.
         </div>
         <button type="submit" class="btn-primary" style="width: 100%;">Entrar como Administrador</button>
       </form>
@@ -1129,7 +1127,7 @@
     // DADOS E AUTENTICAÇÃO
     // =========================================================================
     const ADMIN_EMAIL = "admin@sqlsistemas.com.br";
-    const ADMIN_PASSWORD = "admin123";
+    const ADMIN_PASSWORD = "Araucaria@2000";
 
     let currentUser = JSON.parse(localStorage.getItem('sqlsistemas_session')) || null;
 
